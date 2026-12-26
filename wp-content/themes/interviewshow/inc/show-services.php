@@ -30,12 +30,20 @@ function interviewshow_service_content($id) {
         }
         if ($block['blockName'] === 'core/paragraph') {
             $tags = new WP_HTML_Tag_Processor($block['innerHTML']);
-            if (!$lead && $tags->next_tag('p')) {
+            $is_lead = !$lead && $tags->next_tag('p');
+            if ($is_lead) {
                 $tags->add_class('origin');
-                $lead = wp_kses_post($tags->get_updated_html());
             }
             while ($tags->next_tag('a')) {
-                $links[] = $tags->get_attribute('href');
+                $href = $tags->get_attribute('href');
+                if ($href === 'https://short-url.cc/1AdtZ') {
+                    $href = 'https://da.gd/4AJC4';
+                    $tags->set_attribute('href', $href);
+                }
+                $links[] = $href;
+            }
+            if ($is_lead) {
+                $lead = wp_kses_post($tags->get_updated_html());
             }
         }
     }
