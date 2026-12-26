@@ -108,3 +108,25 @@ html:has(#svcContact[open]){overflow:hidden}
   .show-services .svcA .act { gap:10px; }
   .show-services .svcA .act > * { padding-inline:clamp(8px,3.1vw,14px); white-space:nowrap; }
 }
+
+/* Preserve the Page editor's inline emphasis and nested blocks in both layouts. */
+.show-services :is(.svcA,.svcB) article :is(p,li,h4) strong {
+    display:inline;
+    padding:0;
+    margin:0;
+    font-size:inherit;
+    line-height:inherit;
+}
+.show-services .svcDescription { overflow-wrap:anywhere; }
+.show-services .svcDescription :is(ul,ol) { padding-inline-start:1.35em; margin:8px 0; }
+.show-services .svcDescription ul { list-style:disc; }
+.show-services .svcDescription ol { list-style:decimal; }
+.show-services .svcDescription li { font-size:15px; line-height:1.72; margin-block:4px; color:var(--show-copy); }
+.show-services .svcDescription blockquote { margin:14px 0; padding:0 0 0 14px; border-left:3px solid var(--pk-c-border); }
+.show-services .svcA .svcCopy .svcDescription > * + * { margin-top:12px; }
+.show-services .svcDescription a, .show-services article > p a { color:var(--rust); text-decoration:underline; text-underline-offset:3px; }
+.show-services .svcDescription img { max-width:100%; height:auto; }
+.show-services .svcA .abox > .service-ask { margin-top:20px; min-height:44px; display:flex; align-items:center; }
+.show-services .svcA .act { flex-wrap:wrap; }
+.show-services .svcA .act > *, .show-services .atop .cost b { white-space:normal; overflow-wrap:anywhere; }
+.show-services .svcA .aread strong { text-wrap:balance; }

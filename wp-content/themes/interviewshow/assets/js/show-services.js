@@ -19,7 +19,7 @@
             }
             for (const row of rows.values()) {
                 const offers = row.filter(card => card.matches('article'));
-                const open = offers.filter(card => card.querySelector('details[open]'));
+                const open = offers.filter(card => card.querySelector('.svcMore[open]'));
                 const panels = !allOpen && row.length > 1 && (open.length === 1 || open.length < offers.length)
                     ? open : [];
                 for (const card of offers) {
@@ -49,6 +49,7 @@
         grid.querySelectorAll('article > h2, article > p, .svcCopy').forEach(cell => observer.observe(cell));
         grid.addEventListener('toggle', event => {
             const item = event.target;
+            if (!details.includes(item)) return;
             if (item.open && !details.every(other => other.open)) {
                 const top = item.parentElement.offsetTop;
                 for (const other of details) {
@@ -61,7 +62,7 @@
     if (toggle && details.length) {
         const sync = () => {
             const allOpen = details.every(item => item.open);
-            toggle.textContent = allOpen ? '收起全部详情' : '展开全部详情';
+            toggle.textContent = allOpen ? toggle.dataset.collapse : toggle.dataset.expand;
             toggle.setAttribute('aria-expanded', String(allOpen));
         };
         toggle.hidden = false;

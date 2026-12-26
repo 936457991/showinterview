@@ -10,91 +10,167 @@ function interviewshow_service_layout() {
     return wp_get_environment_type() === 'local' && ($_GET['layout'] ?? '') === 'b' ? 'b' : 'a';
 }
 
-/** Keep the original Gutenberg lead, heading sequence and links as the source of truth. */
-function interviewshow_service_content($id) {
-    $blocks = parse_blocks(get_post_field('post_content', $id, 'raw'));
-    $lead = '';
-    $titles = [];
-    $subtitles = [];
-    $links = [];
-    $order = [];
-    foreach ($blocks as $block) {
-        if ($block['blockName'] === 'core/heading') {
-            $level = (int) ($block['attrs']['level'] ?? 2);
-            $order[] = $level;
-            if ($level === 2) {
-                $titles[] = trim(wp_strip_all_tags($block['innerHTML']));
-            } elseif ($level === 4) {
-                $subtitles[] = wp_kses_post($block['innerHTML']);
-            }
-        }
-        if ($block['blockName'] === 'core/paragraph') {
-            $tags = new WP_HTML_Tag_Processor($block['innerHTML']);
-            $is_lead = !$lead && $tags->next_tag('p');
-            if ($is_lead) {
-                $tags->add_class('origin');
-            }
-            while ($tags->next_tag('a')) {
-                $href = $tags->get_attribute('href');
-                if ($href === 'https://short-url.cc/1AdtZ') {
-                    $href = 'https://da.gd/4AJC4';
-                    $tags->set_attribute('href', $href);
-                }
-                $links[] = $href;
-            }
-            if ($is_lead) {
-                $lead = wp_kses_post($tags->get_updated_html());
-            }
-        }
-    }
-    // Fall back to the full editor content if a future edit changes the structure.
-    if (!$lead || $order !== [2, 4, 4, 2, 4, 2, 4, 2, 2] || count($links) !== 5) {
-        return null;
-    }
-    return compact('lead', 'titles', 'subtitles', 'links');
-}
-
-/** Per-page custom fields allow price and introduction updates without editing the theme. */
-function interviewshow_service_offers($id) {
-    $items = [
-        'vo' => [
-            'name' => 'VO 面试辅导', 'price' => '$300 起',
-            'intro' => '用一道编程题或一段项目经历，练习边解题边讲思路，再回答面试官的追问。',
-            'body' => '适合准备技术面、行为面或 HR 面试，尤其是会做题却说不清过程的同学。可以练习澄清需求、解释代码，也可以从真实项目中梳理自己的贡献。',
-            'terms' => '通过模拟问答和复盘练习表达。预约时请说明面试轮次和希望练习的时长。',
-        ],
-        'senior' => [
-            'name' => '高阶面试辅导', 'price' => '$500 起',
-            'intro' => '面向 Senior、Staff 和 L6+ 岗位，重点练习系统设计、架构取舍和复杂项目深挖。',
-            'body' => '从一个真实项目开始，模拟面试官追问流量增长、局部故障和替代方案。你需要解释当时的约束、自己的决策和最终结果。',
-            'terms' => '根据目标岗位和职级安排模拟面试。预约前可以带上职位描述和项目背景，确认本次练习的重点和时长。',
-        ],
-        'oa' => [
-            'name' => 'OA 笔试辅导', 'price' => '$300',
-            'intro' => '针对 HackerRank、CodeSignal 等平台做限时模拟，找出没通过的用例，复盘解法和复杂度。',
-            'body' => '先按目标公司的题型做一次模拟，再逐题检查时间分配、边界条件和代码实现。也可以专练一类薄弱题型。',
-            'terms' => '咨询时请说明笔试平台、考试日期和需要练习的题型，以便安排辅导。',
-        ],
-        'offer' => [
-            'name' => '全套 Offer 服务', 'price' => '详谈',
-            'intro' => '从 OA 笔试、技术面试到薪资谈判，根据每轮反馈调整下一步的练习重点。',
-            'body' => '先说明目标公司、岗位和目前进度，再和导师商定每个阶段的练习内容、课时与报价。',
-        ],
-        'single' => [
-            'name' => '单项辅导', 'price' => '$199 起',
-            'intro' => '带上简历、一道算法题或上次面试的反馈，选一个具体问题，和导师一对一练习。',
-            'body' => '可以预约一次完整的模拟面试，也可以只练简历中的一个项目、复盘面经或讨论算法题。预约前请确认时长和费用。',
-        ],
+// The old page has titles and rich text but no price lines. Seed these once in
+// the editor and use the same values on the front end until the page is saved.
+function interviewshow_service_defaults($id) {
+    $defaults = [
+        'vo'     => ['VO 面试辅导', '$300 起'],
+        'senior' => ['高阶面试辅导', '$500 起'],
+        'oa'     => ['OA 笔试辅导', '$300'],
+        'offer'  => ['全套 Offer 服务', '详谈'],
+        'single' => ['单项辅导', '$199 起'],
     ];
-    foreach ($items as $key => $item) {
-        foreach (array_keys($item) as $field) {
+    $items = [];
+    foreach ($defaults as $key => [$name, $price]) {
+        $item = compact('name', 'price');
+        foreach (['name', 'price', 'intro', 'body', 'terms'] as $field) {
             $value = get_post_meta($id, "show_{$key}_{$field}", true);
             if (is_string($value) && trim($value) !== '') {
-                $items[$key][$field] = trim($value);
+                $item[$field] = trim($value);
             }
         }
+        $items[] = $item;
     }
-    return array_values($items);
+    return $items;
+}
+
+function interviewshow_service_copy() {
+    return [
+        '页首小标题' => '北美技术面试',
+        '英文标识' => 'INTERVIEW SHOW',
+        '页首说明' => '从第一场笔试到系统设计面试，和导师一起拆解题目、比较方案，练习怎样回答追问。',
+        '咨询按钮' => '咨询面试辅导',
+        '价格按钮' => '查看价格',
+        '服务区标题' => '服务与价格',
+        '价格提示' => '价格以美元计。预约前请确认辅导内容和时长。',
+        '展开全部' => '展开全部详情',
+        '收起全部' => '收起全部详情',
+        '展开单项' => '展开服务详情',
+        '收起单项' => '收起详情',
+        '单项咨询' => '咨询这项服务',
+        '案例栏目' => '面试案例',
+        '案例标题' => '看看目标公司都在考什么。',
+        '案例按钮' => '浏览面经与题解',
+        '页尾提示' => '辅导用于面试准备与复盘。请遵守招聘方的规则，独立完成正式笔试和面试。',
+        '备用联系按钮' => '立即联系 Interview Show',
+        '弹窗标题' => '咨询面试辅导',
+        '弹窗说明' => '请告诉我们你的目标岗位、面试轮次和时间，以及最想练习的问题。',
+        '微信标签' => '微信',
+        '复制按钮' => '复制微信号',
+        '联系方式按钮' => '更多联系方式',
+    ];
+}
+
+function interviewshow_service_links() {
+    return ['https://short-url.cc/1AdtZ' => 'https://da.gd/4AJC4'];
+}
+
+add_action('enqueue_block_editor_assets', function () {
+    global $post;
+    if (!$post || $post->post_type !== 'page' ||
+        untrailingslashit(get_permalink($post)) !== untrailingslashit(home_url('/services/'))) {
+        return;
+    }
+
+    $file = '/assets/js/show-services-editor.js';
+    if (!is_readable(get_template_directory() . $file)) {
+        return;
+    }
+    wp_enqueue_script('show-services-editor', get_template_directory_uri() . $file,
+        ['wp-blocks', 'wp-block-editor', 'wp-components', 'wp-data', 'wp-dom-ready', 'wp-element', 'wp-editor', 'wp-notices'],
+        filemtime(get_template_directory() . $file), true);
+    wp_add_inline_script('show-services-editor', 'const showServicePage = ' . wp_json_encode([
+        'id' => $post->ID,
+        'defaults' => interviewshow_service_defaults($post->ID),
+        'copy' => interviewshow_service_copy(),
+        'links' => interviewshow_service_links(),
+    ], JSON_HEX_TAG | JSON_HEX_AMP) . ';', 'before');
+});
+
+// Each H2 starts a card. Keep lists, quotes and their inner blocks intact.
+function interviewshow_service_content($id) {
+    $blocks = parse_blocks(get_post_field('post_content', $id, 'raw'));
+    $copy = interviewshow_service_copy();
+    $links = interviewshow_service_links();
+    $migrated = false;
+    $headings = 0;
+    $last = null;
+    foreach ($blocks as $index => $block) {
+        if ($block['blockName'] === 'interviewshow/service-copy') {
+            $values = $block['attrs']['fields'] ?? [];
+            if (is_array($values)) {
+                $copy = array_replace($copy, array_intersect_key(array_filter($values, 'is_string'), $copy));
+            }
+            // Once migrated, removing a price line must not restore an old price.
+            $migrated = true;
+        } elseif ($block['blockName'] === 'core/heading' && (int) ($block['attrs']['level'] ?? 2) === 2) {
+            ++$headings;
+        }
+        if ($block['blockName'] !== 'interviewshow/service-copy' && trim($block['innerHTML']) !== '') {
+            $last = $index;
+        }
+    }
+    if (!$headings) {
+        return null;
+    }
+    $defaults = $migrated ? [] : interviewshow_service_defaults($id);
+    if ($headings !== count($defaults)) {
+        $defaults = [];
+    }
+
+    $lead = $footer = '';
+    $items = [];
+    $i = -1;
+    foreach ($blocks as $index => $block) {
+        $type = $block['blockName'];
+        if ($type === 'interviewshow/service-copy' || (!$type && trim($block['innerHTML']) === '')) {
+            continue;
+        }
+        $text = trim(html_entity_decode(wp_strip_all_tags($block['innerHTML']), ENT_QUOTES | ENT_HTML5, 'UTF-8'));
+        if ($type === 'core/heading' && (int) ($block['attrs']['level'] ?? 2) === 2) {
+            ++$i;
+            $items[] = [
+                'title' => $text, 'name' => $defaults[$i]['name'] ?? $text,
+                'price' => $defaults[$i]['price'] ?? '', 'intro' => '', 'body' => '',
+            ];
+            continue;
+        }
+
+        $paragraph = $type === 'core/paragraph';
+        if ($paragraph && $i >= 0 && preg_match('/^(价格|简称)\s*[:：]\s*(.*)$/us', $text, $match)) {
+            $items[$i][$match[1] === '价格' ? 'price' : 'name'] = trim($match[2]);
+            continue;
+        }
+        if ($paragraph && $text === '' && !str_contains($block['innerHTML'], '<img')) {
+            continue;
+        }
+
+        $tags = new WP_HTML_Tag_Processor(render_block($block));
+        if ($i < 0 && $paragraph && !$lead && $tags->next_tag('p')) {
+            $tags->add_class('origin');
+        }
+        $contact = false;
+        while ($tags->next_tag('a')) {
+            $href = $tags->get_attribute('href');
+            if (!$migrated && is_string($href) && isset($links[$href])) {
+                $tags->set_attribute('href', $links[$href]);
+            }
+            if ($index === $last && $paragraph && in_array($href, [home_url('/contact_us/'), home_url('/contactus/')], true)) {
+                $contact = true;
+            }
+        }
+        $html = wp_kses_post($tags->get_updated_html());
+        if ($i < 0) {
+            $lead .= $html;
+        } elseif ($contact && $items[$i]['intro']) {
+            $footer = $html;
+        } elseif ($paragraph && !$items[$i]['intro'] && !$items[$i]['body']) {
+            $items[$i]['intro'] = $html;
+        } else {
+            $items[$i]['body'] .= $html;
+        }
+    }
+    return compact('lead', 'items', 'copy', 'footer');
 }
 
 // Read the public WeChat ID from the contact page. Never copy the contact page's private content.
