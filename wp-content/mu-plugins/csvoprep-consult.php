@@ -106,7 +106,8 @@ add_action( 'wp', static function () {
 			return $contact ? contact_content( $html ) : pricing_content( $html );
 		}, 35 );
 	}
-	if ( is_singular( 'post' ) || ( is_page() && get_post_meta( get_queried_object_id(), '_csvoprep_company', true ) ) ) {
+	$company_page = is_page() && get_post_meta( get_queried_object_id(), '_csvoprep_company', true );
+	if ( ! $show && ( is_singular( 'post' ) || $company_page ) ) {
 		add_filter( 'the_content', static function ( $html ) {
 			if ( ! in_the_loop() || ! is_main_query() || get_the_ID() !== get_queried_object_id() || post_password_required() ) {
 				return $html;

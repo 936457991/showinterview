@@ -68,13 +68,12 @@ add_action( 'setup_theme', static function () {
 	if ( preg_match( '~/(?:wp-json|wp-admin|wp-login\.php)(?:/|$)~', (string) $path ) ) {
 		return;
 	}
-	// Let Polylang select explicitly translated pages when a language is configured.
+	// Interview Show serves its public pages in Simplified Chinese.
 	add_filter( 'locale', static function ( $locale ) {
 		if ( ( defined( 'REST_REQUEST' ) && REST_REQUEST ) || ( isset( $GLOBALS['wp_locale_switcher'] ) && is_locale_switched() ) ) {
 			return $locale;
 		}
-		$selected = function_exists( 'pll_current_language' ) ? pll_current_language( 'locale' ) : false;
-		return $selected ?: 'zh_CN';
+		return 'zh_CN';
 	}, 20 );
 } );
 

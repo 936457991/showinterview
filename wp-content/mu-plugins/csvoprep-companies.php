@@ -69,26 +69,30 @@ add_filter( 'csvoprep_topics', static function ( $links ) {
 	return $links;
 } );
 
-// The index contains only published, public post titles and IDs. Use the current
-// Polylang query so a fallback never links readers to another language.
+// Keep the index and both fallback queries in the same language.
+function reading_post_ids( $args ) {
+	$args += array(
+		'post_type' => 'post', 'post_status' => 'publish', 'fields' => 'ids',
+		'has_password' => false, 'suppress_filters' => false, 'csvoprep_article_list' => true,
+	);
+	if ( function_exists( 'pll_current_language' ) ) {
+		$source = is_interview_show() ? article_translation_source() : null;
+		$args['lang'] = $source->slug ?? pll_current_language();
+	}
+	return get_posts( $args );
+}
+
 function article_index() {
 	static $index = null;
 	if ( null !== $index ) {
 		return $index;
 	}
 	$index = array();
-	$args = array(
-		'post_type' => 'post', 'post_status' => 'publish', 'has_password' => false,
-		'posts_per_page' => -1, 'suppress_filters' => false, 'csvoprep_article_list' => true,
-		'update_post_term_cache' => false, 'update_post_meta_cache' => false,
-	);
-	if ( function_exists( 'pll_current_language' ) ) {
-		$args['lang'] = pll_current_language();
-	}
 	// Fetch IDs through Polylang, then just the indexed fields, without
 	// materializing every full post or storing partial WP_Post objects.
-	$args['fields'] = 'ids';
-	$ids = array_map( 'absint', get_posts( $args ) );
+	$ids = array_map( 'absint', reading_post_ids( array(
+		'posts_per_page' => -1, 'update_post_term_cache' => false, 'update_post_meta_cache' => false,
+	) ) );
 	if ( ! $ids ) {
 		return $index;
 	}
@@ -148,17 +152,15 @@ function further_reading( $current ) {
 		}
 	}
 	if ( count( $ids ) < 3 ) {
-		$ids = array_merge( $ids, get_posts( array(
-			'post_type' => 'post', 'fields' => 'ids', 'has_password' => false, 'suppress_filters' => false,
-			'csvoprep_article_list' => true, 'posts_per_page' => 3 - count( $ids ),
+		$ids = array_merge( $ids, reading_post_ids( array(
+			'posts_per_page' => 3 - count( $ids ),
 			'post__not_in' => array_merge( $ids, array( $current->ID ) ),
 			'category__in' => wp_get_post_categories( $current->ID ),
 		) ) );
 	}
 	if ( ! $ids ) {
-		$ids = get_posts( array(
-			'post_type' => 'post', 'fields' => 'ids', 'has_password' => false, 'suppress_filters' => false,
-			'csvoprep_article_list' => true, 'posts_per_page' => 3, 'post__not_in' => array( $current->ID ),
+		$ids = reading_post_ids( array(
+			'posts_per_page' => 3, 'post__not_in' => array( $current->ID ),
 		) );
 	}
 	if ( ! $ids ) {

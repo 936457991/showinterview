@@ -23,6 +23,9 @@ function public_brand() {
 }
 
 function language() {
+	if ( is_interview_show() ) {
+		return 'zh';
+	}
 	$locale = function_exists( 'pll_current_language' ) ? pll_current_language( 'locale' ) : false;
 	$locale = $locale ?: get_locale();
 	return 'zh_TW' === $locale ? 'tw' : ( str_starts_with( (string) $locale, 'en' ) ? 'en' : 'zh' );
