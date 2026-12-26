@@ -14,19 +14,17 @@ const SHOW_ROUTES = array(
 	'price'      => 'services',
 );
 
-require_once __DIR__ . '/interviewshow/articles.php';
-
 function is_interview_show() {
 	return 'interviewshow' === get_template();
 }
 
-// Upload-only deployments can leave retired MU files beside this plugin.
-// Detach only callbacks defined in those files, before WordPress runs them.
-add_action( 'muplugins_loaded', static function () {
+// WordPress still loads retired MU files left by an upload-only deployment.
+// Their closures can call helpers that no longer exist. Leave other plugins alone.
+function detach_retired_mu_hooks() {
 	global $wp_filter;
 	$legacy = array();
 	foreach ( get_included_files() as $file ) {
-		if ( str_starts_with( $file, __DIR__ . '/csvoprep-' ) && dirname( $file ) === __DIR__ ) {
+		if ( str_starts_with( $file, __DIR__ . '/csvoprep-' ) && str_ends_with( $file, '.php' ) && dirname( $file ) === __DIR__ ) {
 			$legacy[ $file ] = true;
 		}
 	}
@@ -43,7 +41,29 @@ add_action( 'muplugins_loaded', static function () {
 			}
 		}
 	}
-}, 0 );
+}
+add_action( 'muplugins_loaded', __NAMESPACE__ . '\\detach_retired_mu_hooks', 0 );
+
+// A partial upload must not take down routing, branding or the theme.
+add_action( 'after_setup_theme', static function () {
+	if ( ! is_interview_show() ) {
+		return;
+	}
+	$module = __DIR__ . '/interviewshow/articles.php';
+	if ( ! is_file( $module ) || ! is_readable( $module ) ) {
+		error_log( 'Interview Show: articles.php is missing or unreadable.' );
+		return;
+	}
+	try {
+		include_once $module;
+	} catch ( \ParseError $error ) {
+		error_log( 'Interview Show: invalid articles.php on line ' . $error->getLine() );
+		return;
+	}
+	if ( ! function_exists( __NAMESPACE__ . '\\register_article_features' ) ) {
+		error_log( 'Interview Show: incomplete articles.php.' );
+	}
+} );
 
 function show_destination( $path ) {
 	$slug = untrailingslashit( $path );
@@ -136,7 +156,9 @@ add_action( 'wp', static function () {
 		return;
 	}
 
-	register_article_features();
+	if ( function_exists( __NAMESPACE__ . '\\register_article_features' ) ) {
+		register_article_features();
+	}
 
 	add_action( 'template_redirect', static function () {
 		if ( ! in_array( $_SERVER['REQUEST_METHOD'] ?? '', array( 'GET', 'HEAD' ), true ) ) {

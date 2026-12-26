@@ -127,7 +127,15 @@ function register_article_features() {
 	}, 30 );
 	add_filter( 'litespeed_media_lazy_img_cls_excludes', static fn( $classes ) => array_merge( $classes, array( 'interviewshow-lead' ) ) );
 	add_action( 'wp_enqueue_scripts', static function () {
-		wp_enqueue_style( 'interviewshow-article', plugins_url( 'article.css', __FILE__ ), array(), filemtime( __DIR__ . '/article.css' ) );
-		wp_enqueue_script( 'interviewshow-code', plugins_url( 'code.js', __FILE__ ), array(), filemtime( __DIR__ . '/code.js' ), true );
+		$style  = __DIR__ . '/article.css';
+		$script = __DIR__ . '/code.js';
+		// Without the folding styles the full code should remain visible.
+		if ( ! is_readable( $style ) ) {
+			return;
+		}
+		wp_enqueue_style( 'interviewshow-article', plugins_url( 'article.css', __FILE__ ), array(), filemtime( $style ) );
+		if ( is_readable( $script ) ) {
+			wp_enqueue_script( 'interviewshow-code', plugins_url( 'code.js', __FILE__ ), array(), filemtime( $script ), true );
+		}
 	}, 30 );
 }
