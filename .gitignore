@@ -1,0 +1,13 @@
+/.private/
+/wp-config.php
+/.htaccess.bk
+/wp-content/.litespeed_conf.php
+/wp-content/litespeed/
+/wp-content/upgrade/
+/wp-content/upgrade-temp-backup/
+/wp-content/debug.log
+.DS_Store
+node_modules/
+.env
+.env.*
+/wp-content/themes/show.zip

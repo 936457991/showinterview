@@ -1,0 +1,50 @@
+{
+  "version": "2.0.0-prism",
+  "generated": "2026-01-02T00:56:07+08:00",
+  "highlighter": "Prism.js",
+  "files": {
+    "js": {
+      "file": "libs-with-prism.min.js",
+      "size": 205268,
+      "libraries": [
+        "Clipboard.js v2.0.8",
+        "js-cookie (Cookies)",
+        "Prism.js v1.29.0 (core + selected languages)",
+        "Toastify.js v1.12.0",
+        "Bootstrap v5.2.3",
+        "Lozad.js v1.16.0",
+        "Ripple.js v1.2.1",
+        "Theia Sticky Sidebar",
+        "InstantClick",
+        "Viewer.js v1.10.1"
+      ]
+    },
+    "css": {
+      "file": "../style/prism-combined.min.css",
+      "size": 2571
+    }
+  },
+  "comparison": {
+    "old_size": 208585,
+    "new_size": 205268,
+    "saved_bytes": 3317,
+    "saved_percent": 1,
+    "old_highlighter": "Highlight.js v11.2.0 (112KB)",
+    "new_highlighter": "Prism.js v1.29.0 (core + 14 languages)"
+  },
+  "supported_languages": [
+    "markup/html",
+    "css",
+    "javascript",
+    "jsx",
+    "typescript",
+    "tsx",
+    "php",
+    "python",
+    "bash",
+    "json",
+    "yaml",
+    "markdown",
+    "sql"
+  ]
+}

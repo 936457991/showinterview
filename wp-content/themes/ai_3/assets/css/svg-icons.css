@@ -1,0 +1,88 @@
+/* SVG Icons Styles - Replace Font Awesome */
+.pk-icon {
+    display: inline-block;
+    width: 1em;
+    height: 1em;
+    vertical-align: -0.125em;
+    fill: currentColor;
+}
+
+/* Responsive SVG sizing */
+.pk-icon.t-sm {
+    width: 0.875em;
+    height: 0.875em;
+}
+
+.pk-icon.t-md {
+    width: 1em;
+    height: 1em;
+}
+
+.pk-icon.t-lg {
+    width: 1.125em;
+    height: 1.125em;
+}
+
+.pk-icon.t-xl {
+    width: 1.5em;
+    height: 1.5em;
+}
+
+/* Maintain proper spacing */
+.pk-icon.mr-1 {
+    margin-right: 0.25rem;
+}
+
+.pk-icon.mr-2 {
+    margin-right: 0.5rem;
+}
+
+.pk-icon.ml-1 {
+    margin-left: 0.25rem;
+}
+
+.pk-icon.ml-2 {
+    margin-left: 0.5rem;
+}
+
+.pk-icon.me-1 {
+    margin-right: 0.25rem;
+}
+
+.pk-icon.me-2 {
+    margin-right: 0.5rem;
+}
+
+/* Color classes */
+.pk-icon.puock-text {
+    fill: currentColor;
+}
+
+.pk-icon.c-sub {
+    fill: var(--bs-secondary);
+}
+
+.pk-icon.text-light {
+    fill: #fff;
+}
+
+.pk-icon.text-danger {
+    fill: var(--bs-danger);
+}
+
+/* Mobile menu icon */
+.mobile-menu-s,
+.mobile-menu-close {
+    cursor: pointer;
+}
+
+/* Search icon */
+.search-modal-btn {
+    cursor: pointer;
+}
+
+/* Color mode icon */
+.colorMode {
+    cursor: pointer;
+}
+

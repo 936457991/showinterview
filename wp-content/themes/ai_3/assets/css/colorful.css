@@ -1,0 +1,224 @@
+/*
+  Subtle colorful accents (still minimalist).
+  - Uses theme primary color + a few accent colors
+  - Safe for dark mode
+*/
+
+:root{
+  --pk-accent-pink: #ff4d8d;
+  --pk-accent-cyan: #22d3ee;
+  --pk-accent-amber: #f59e0b;
+  --pk-accent-green: #22c55e;
+  --pk-accent-violet: #a78bfa;
+  --pk-accent-gradient: linear-gradient(90deg,
+    var(--pk-c-primary),
+    color-mix(in srgb, var(--pk-c-primary) 55%, var(--pk-accent-cyan)),
+    color-mix(in srgb, var(--pk-c-primary) 45%, var(--pk-accent-pink))
+  );
+  --pk-accent-soft: color-mix(in srgb, var(--pk-c-primary) 14%, transparent);
+  --pk-accent-soft-2: color-mix(in srgb, var(--pk-c-primary) 9%, transparent);
+}
+
+/* Global subtle color wash (very light; doesn't fight minimal style) */
+body:not(.puock-dark){
+  background-image:
+    radial-gradient(900px 360px at 10% 0%, color-mix(in srgb, var(--pk-accent-cyan) 18%, transparent) 0%, transparent 60%),
+    radial-gradient(900px 360px at 90% 0%, color-mix(in srgb, var(--pk-accent-pink) 14%, transparent) 0%, transparent 60%);
+  background-attachment: fixed;
+}
+body.puock-dark{
+  /* Dark mode: keep it neutral; avoid colored wash that makes the whole site look "deep blue" */
+  background-image: none;
+  background-attachment: fixed;
+}
+
+/* Buttons: add a gentle gradient to primary actions */
+.btn-primary,
+.btn-dark{
+  background-image: var(--pk-accent-gradient);
+  border-color: transparent !important;
+}
+.btn-primary:hover,
+.btn-dark:hover{
+  filter: brightness(1.02) saturate(1.05);
+}
+
+/* Links: gradient underline on hover (keeps default color otherwise) */
+a:hover{
+  background-image: linear-gradient(transparent 70%, color-mix(in srgb, var(--pk-c-primary) 22%, transparent) 0);
+  background-size: 100% 100%;
+}
+
+/* Header / navigation: add tasteful color accents */
+#header{
+  position: relative;
+}
+/* A slim accent bar (works for both top header and right-side fixed header) */
+#header:before{
+  content:"";
+  position:absolute;
+  top:0;
+  bottom:0;
+  left:0;
+  width:3px;
+  background: var(--pk-accent-gradient);
+  opacity: .65;
+  pointer-events:none;
+}
+body.puock-dark #header:before{
+  opacity: .34; /* keep accent, reduce "blue glow" feel */
+}
+/* Tint header background lightly */
+body:not(.puock-dark) #header{
+  background: linear-gradient(180deg,
+    color-mix(in srgb, var(--pk-c-primary) 10%, transparent) 0%,
+    transparent 78%);
+}
+body.puock-dark #header{
+  background: linear-gradient(180deg,
+    color-mix(in srgb, var(--pk-c-primary) 8%, transparent) 0%,
+    transparent 78%);
+}
+/* Header background tint */
+body:not(.puock-dark) #header{
+  background-image: radial-gradient(520px 220px at 30% 10%, var(--pk-accent-soft), transparent 60%);
+}
+body.puock-dark #header{
+  background-image: radial-gradient(520px 220px at 30% 10%, var(--pk-accent-soft-2), transparent 60%);
+}
+
+#header #menus a{
+  border-radius: 10px;
+  transition: background-color .2s ease, color .2s ease, transform .2s ease;
+}
+#header #menus a:hover{
+  background: var(--pk-accent-soft);
+}
+body.puock-dark #header #menus a:hover{
+  background: var(--pk-accent-soft-2);
+}
+
+/* Current menu item highlight (best-effort across common WP classes) */
+#header #menus li.menu-current > a,
+#header #menus li.current-menu-item > a,
+#header #menus li.current_page_item > a{
+  background: var(--pk-accent-soft);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--pk-c-primary) 22%, transparent);
+}
+body.puock-dark #header #menus li.menu-current > a,
+body.puock-dark #header #menus li.current-menu-item > a,
+body.puock-dark #header #menus li.current_page_item > a{
+  background: var(--pk-accent-soft-2);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--pk-c-primary) 18%, transparent);
+}
+
+/* Headings in content: small colorful marker (left border) */
+.post-content h2,
+.entry-content h2{
+  position: relative;
+  padding-left: 10px;
+}
+.post-content h2:before,
+.entry-content h2:before{
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0.2em;
+  width: 3px;
+  height: 1.1em;
+  border-radius: 999px;
+  background: var(--pk-accent-gradient);
+}
+
+/* Article cards/list items: add subtle colorful hover */
+.post-item-card:hover,
+.post-item:hover{
+  box-shadow:
+    0 1px 0 rgba(0,0,0,.02),
+    0 0 0 1px color-mix(in srgb, var(--pk-c-primary) 10%, transparent);
+}
+body.puock-dark .post-item-card:hover,
+body.puock-dark .post-item:hover{
+  box-shadow:
+    0 1px 0 rgba(0,0,0,.18),
+    0 0 0 1px color-mix(in srgb, var(--pk-c-primary) 12%, transparent);
+}
+
+/* Pills / tags (best-effort; only affects if theme uses these classes) */
+.tag-cloud-link,
+.post-tags a,
+.tags a,
+.badge{
+  border-radius: 999px;
+}
+.tag-cloud-link:hover,
+.post-tags a:hover,
+.tags a:hover{
+  background-image: var(--pk-accent-gradient);
+  color: #fff !important;
+}
+
+/* Footer: colorful divider + subtle link/heading accents */
+#footer{
+  position: relative;
+}
+#footer:before{
+  content:"";
+  position:absolute;
+  left:0;
+  right:0;
+  top:0;
+  height:2px;
+  background: var(--pk-accent-gradient);
+  opacity: .85;
+  pointer-events:none;
+}
+body.puock-dark #footer:before{
+  opacity: .55;
+}
+
+/* TOC (目录) with accent */
+.post-toc-sidebar .toc-wrapper{
+  border-left: 3px solid var(--pk-c-primary);
+  background: color-mix(in srgb, var(--pk-c-primary) 6%, transparent);
+}
+body.puock-dark .post-toc-sidebar .toc-wrapper{
+  background: color-mix(in srgb, var(--pk-c-primary) 4%, transparent);
+}
+.post-toc-sidebar .toc-header{
+  border-bottom: 1px solid color-mix(in srgb, var(--pk-c-primary) 28%, transparent);
+  background: color-mix(in srgb, var(--pk-c-primary) 8%, transparent);
+}
+body.puock-dark .post-toc-sidebar .toc-header{
+  background: color-mix(in srgb, var(--pk-c-primary) 6%, transparent);
+}
+/* Footer section titles (the theme uses bootstrap border-primary; enhance it) */
+#footer .border-bottom.border-primary{
+  border-bottom-color: transparent !important;
+  background-image: linear-gradient(transparent 72%, color-mix(in srgb, var(--pk-c-primary) 35%, transparent) 0);
+  background-size: 100% 100%;
+}
+
+#footer a:hover{
+  color: var(--pk-c-primary) !important;
+  background-image: linear-gradient(transparent 70%, color-mix(in srgb, var(--pk-c-primary) 18%, transparent) 0);
+}
+
+/* Floating actions: more colorful hover feedback */
+#rb-float-actions .p-block:hover{
+  background-image: var(--pk-accent-gradient);
+  color: #fff !important;
+}
+
+/* Fireworks canvas base style (only used when JS creates it) */
+.pk-fireworks-canvas{
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 99999;
+  mix-blend-mode: screen;
+}
+
+

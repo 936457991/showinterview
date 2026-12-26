@@ -1,0 +1,45 @@
+// Custom Bootstrap build (CSS only)
+// Goal: keep ONLY what Puock theme actually uses:
+// - Grid/layout: containers, grid
+// - Components: buttons, forms, badges, alerts, cards, pagination, progress, breadcrumb, list-group, tables
+// - Utilities: spacing/display/flex/text, etc.
+// - Interactions needed by used JS: transitions (collapse), tooltip
+// - Header layout uses navbar classes (navbar/navbar-dark/navbar-brand)
+//
+// Explicitly NOT included: dropdown, modal, offcanvas, popover, carousel, (Bootstrap) toast, etc.
+
+@import "bootstrap/scss/functions";
+@import "bootstrap/scss/variables";
+@import "bootstrap/scss/maps";
+@import "bootstrap/scss/mixins";
+@import "bootstrap/scss/utilities";
+
+@import "bootstrap/scss/root";
+@import "bootstrap/scss/reboot";
+@import "bootstrap/scss/type";
+@import "bootstrap/scss/images";
+
+@import "bootstrap/scss/containers";
+@import "bootstrap/scss/grid";
+
+@import "bootstrap/scss/nav";
+@import "bootstrap/scss/navbar";
+
+@import "bootstrap/scss/buttons";
+@import "bootstrap/scss/forms";
+@import "bootstrap/scss/badge";
+@import "bootstrap/scss/alert";
+@import "bootstrap/scss/card";
+@import "bootstrap/scss/pagination";
+@import "bootstrap/scss/progress";
+@import "bootstrap/scss/breadcrumb";
+@import "bootstrap/scss/list-group";
+@import "bootstrap/scss/tables";
+
+@import "bootstrap/scss/transitions";
+@import "bootstrap/scss/tooltip";
+
+@import "bootstrap/scss/helpers";
+@import "bootstrap/scss/utilities/api";
+
+

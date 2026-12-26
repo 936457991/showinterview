@@ -1,0 +1,1006 @@
+/*
+  Interview Show theme overrides (Minimal / Blue)
+  - Minimalist look: clean borders, very subtle shadows, better typography
+  - Keeps dark mode working by relying on existing --pk-* variables
+  - Does NOT hardcode primary color; use theme option `style_color_primary`
+*/
+
+/* Typography + base rhythm */
+body{
+  font-family: -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans CJK SC","Noto Sans",Arial,sans-serif;
+  font-size: 16px;
+  line-height: 1.75;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* Dark theme palette: move from "deep blue" to a more neutral graphite */
+body.puock-dark{
+  /* backgrounds */
+  /* neutral graphite (reduce "deep blue" feel) */
+  --pk-bg-body: #0f1012;
+  --pk-bg-card: #14161a;
+  --pk-bg-box: #14161a;
+  --pk-bg-box-content: #111318;
+  --pk-c-input-bg: #111318;
+  --pk-bg-header: rgba(20,22,26,.60);
+
+  /* text */
+  --pk-c-font: #e9ecf2;
+  --pk-c-sub: #a7b0bf;
+
+  /* borders/shadows */
+  --pk-c-border: #252a33;
+  --pk-c-block-shadow: rgba(0,0,0,.35);
+}
+
+/* Minimal geometry */
+body{
+  --pk-g-box-radius: 10px;
+}
+
+/* Links: keep theme color, subtle affordance */
+a{
+  text-decoration-thickness: .08em;
+  text-underline-offset: .18em;
+}
+a:hover{
+  text-decoration: underline;
+}
+
+/* Widget header: subtle divider (hairline + centered squiggle) */
+.pk-widget{
+  position: relative;
+}
+.pk-widget > div:first-child{
+  position: relative;
+}
+.pk-widget > div:first-child::after{
+  content: "";
+  display: block;
+  height: 14px;
+  margin-top: 10px;
+  background:
+    linear-gradient(90deg, transparent, rgba(45,123,255,.18), transparent) center / 100% 1px no-repeat,
+    radial-gradient(circle, rgba(45,123,255,.4) 1.5px, transparent 1.5px) center / 12px 12px no-repeat,
+    radial-gradient(circle, rgba(45,123,255,.2) 1.2px, transparent 1.2px) calc(50% - 12px) center / 12px 12px no-repeat,
+    radial-gradient(circle, rgba(45,123,255,.2) 1.2px, transparent 1.2px) calc(50% + 12px) center / 12px 12px no-repeat;
+}
+body.puock-dark .pk-widget > div:first-child::after{
+  background:
+    linear-gradient(90deg, transparent, rgba(0,209,255,.18), transparent) center / 100% 1px no-repeat,
+    radial-gradient(circle, rgba(0,209,255,.4) 1.5px, transparent 1.5px) center / 12px 12px no-repeat,
+    radial-gradient(circle, rgba(0,209,255,.2) 1.2px, transparent 1.2px) calc(50% - 12px) center / 12px 12px no-repeat,
+    radial-gradient(circle, rgba(0,209,255,.2) 1.2px, transparent 1.2px) calc(50% + 12px) center / 12px 12px no-repeat;
+}
+/* Widget body: when content is empty for non-admin users, show a decorative wave instead of blank space.
+   (Admin sees the "编辑" link; non-admin would otherwise see an empty mt20 container.) */
+.pk-widget > div.mt20{
+  position: relative;
+  margin-top: 12px;
+  padding-top: 14px; /* make room for the ornament */
+  min-height: 18px;  /* avoid looking broken when empty */
+}
+.pk-widget > div.mt20::before{
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  height: 14px;
+  background:
+    linear-gradient(90deg, transparent, rgba(45,123,255,.16), transparent) center / 100% 1px no-repeat,
+    radial-gradient(circle, rgba(45,123,255,.4) 1.5px, transparent 1.5px) center / 12px 12px no-repeat,
+    radial-gradient(circle, rgba(45,123,255,.2) 1.2px, transparent 1.2px) calc(50% - 12px) center / 12px 12px no-repeat,
+    radial-gradient(circle, rgba(45,123,255,.2) 1.2px, transparent 1.2px) calc(50% + 12px) center / 12px 12px no-repeat;
+}
+body.puock-dark .pk-widget > div.mt20::before{
+  background:
+    linear-gradient(90deg, transparent, rgba(0,209,255,.16), transparent) center / 100% 1px no-repeat,
+    radial-gradient(circle, rgba(0,209,255,.4) 1.5px, transparent 1.5px) center / 12px 12px no-repeat,
+    radial-gradient(circle, rgba(0,209,255,.2) 1.2px, transparent 1.2px) calc(50% - 12px) center / 12px 12px no-repeat,
+    radial-gradient(circle, rgba(0,209,255,.2) 1.2px, transparent 1.2px) calc(50% + 12px) center / 12px 12px no-repeat;
+}
+.pk-widget > div.mt20 > *{
+  position: relative;
+  z-index: 1;
+}
+
+/* Page/Post title "options" row (admin edit button lives here).
+   Non-admin users get an empty row -> looks like a big blank gap.
+   Add a subtle divider and reduce spacing. */
+.p-block > .options.p-flex-sbc.mt20{
+  position: relative;
+  margin-top: 10px !important;  /* override mt20 */
+  padding-top: 14px !important; /* room for ornament */
+  min-height: 18px;
+}
+.p-block > .options.p-flex-sbc.mt20::before{
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  height: 14px;
+  background:
+    linear-gradient(90deg, transparent, rgba(45,123,255,.16), transparent) center / 100% 1px no-repeat,
+    radial-gradient(circle, rgba(45,123,255,.4) 1.5px, transparent 1.5px) center / 12px 12px no-repeat,
+    radial-gradient(circle, rgba(45,123,255,.2) 1.2px, transparent 1.2px) calc(50% - 12px) center / 12px 12px no-repeat,
+    radial-gradient(circle, rgba(45,123,255,.2) 1.2px, transparent 1.2px) calc(50% + 12px) center / 12px 12px no-repeat;
+}
+body.puock-dark .p-block > .options.p-flex-sbc.mt20::before{
+  background:
+    linear-gradient(90deg, transparent, rgba(0,209,255,.16), transparent) center / 100% 1px no-repeat,
+    radial-gradient(circle, rgba(0,209,255,.4) 1.5px, transparent 1.5px) center / 12px 12px no-repeat,
+    radial-gradient(circle, rgba(0,209,255,.2) 1.2px, transparent 1.2px) calc(50% - 12px) center / 12px 12px no-repeat,
+    radial-gradient(circle, rgba(0,209,255,.2) 1.2px, transparent 1.2px) calc(50% + 12px) center / 12px 12px no-repeat;
+}
+.p-block > .options.p-flex-sbc.mt20 .option{
+  position: relative;
+  z-index: 1;
+}
+
+/* Brand wordmark */
+#logo{
+  max-width: 100%;
+  width: auto; /* override fixed width on small screens */
+}
+#logo .txt-logo{
+  max-width: 100%;
+  /* 不要省略号：用响应式字号保证不溢出 */
+  overflow: visible;
+  text-overflow: clip;
+  white-space: nowrap;
+}
+#logo .tech-logo{
+  /* fallback color if background-clip isn't supported */
+  color: var(--pk-c-primary);
+  font-weight: 850;
+  letter-spacing: .02em;
+  font-size: clamp(18px, 2.2vw, 24px);
+  position: relative;
+  display: inline-block;
+  padding: 0 2px;
+  line-height: 1;
+  text-transform: none;
+  text-decoration: none !important;
+  user-select: none;
+  -webkit-font-smoothing: antialiased;
+  text-shadow:
+    0 1px 0 rgba(255,255,255,.45),
+    0 10px 22px rgba(0,0,0,.10);
+}
+
+#logo .tech-logo .w1,
+#logo .tech-logo .w2{
+  display: inline;
+}
+
+/* gradient text when supported */
+@supports (-webkit-background-clip: text) or (background-clip: text){
+  #logo .tech-logo{
+    background:
+      linear-gradient(90deg,
+        #00d1ff 0%,
+        #2d7bff 22%,
+        #7c3aed 55%,
+        #00e5a8 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    text-shadow:
+      0 0 14px rgba(45,123,255,.22),
+      0 0 22px rgba(0,209,255,.16);
+  }
+}
+
+/* subtle neon underglow */
+#logo .tech-logo::before{
+  content: "";
+  position: absolute;
+  left: -6px;
+  right: -6px;
+  top: 55%;
+  height: 12px;
+  background:
+    radial-gradient(closest-side,
+      rgba(0,209,255,.28),
+      rgba(124,58,237,.18),
+      transparent 70%);
+  filter: blur(10px);
+  opacity: .9;
+  pointer-events: none;
+  z-index: -1;
+}
+
+/* scanning highlight (desktop only; disabled for reduced motion) */
+@media (min-width: 992px){
+  #logo .tech-logo::after{
+    content: "";
+    position: absolute;
+    top: -14%;
+    left: -35%;
+    width: 32%;
+    height: 128%;
+    background: linear-gradient(90deg,
+      transparent,
+      rgba(255,255,255,.55),
+      transparent);
+    transform: skewX(-18deg);
+    opacity: .0;
+    pointer-events: none;
+  }
+  #logo:hover .tech-logo::after{
+    opacity: .85;
+    animation: pkLogoScan 1.15s ease-out 1;
+  }
+}
+@keyframes pkLogoScan{
+  0%{ transform: translateX(0) skewX(-18deg); }
+  100%{ transform: translateX(320%) skewX(-18deg); }
+}
+
+/* Dark mode: slightly stronger glow for contrast */
+body.puock-dark #logo .tech-logo{
+  text-shadow:
+    0 0 14px rgba(0,209,255,.22),
+    0 0 22px rgba(45,123,255,.18),
+    0 14px 28px rgba(0,0,0,.45);
+}
+body.puock-dark #logo .tech-logo::before{
+  opacity: 1;
+  background:
+    radial-gradient(closest-side,
+      rgba(0,209,255,.34),
+      rgba(124,58,237,.22),
+      transparent 72%);
+}
+
+/* Logo size tuning: slightly smaller overall (requested) */
+#logo .tech-logo{
+  font-size: clamp(15px, 1.45vw, 19px);
+}
+
+/* Small screens: prevent logo overflow and reduce glow footprint */
+@media (max-width: 480px){
+  #logo{
+    width: min(78vw, 220px);
+    height: auto;
+    line-height: normal;
+  }
+  #logo .tech-logo{
+    font-size: clamp(15px, 5.9vw, 19px);
+  }
+  #logo .tech-logo::before{
+    left: 0;
+    right: 0;
+    filter: blur(8px);
+    opacity: .75;
+  }
+}
+
+@media (max-width: 360px){
+  #logo .tech-logo{
+    font-size: clamp(14px, 6.2vw, 18px);
+  }
+}
+
+/* Mobile header: make navbar opaque + keep logo centered */
+@media (max-width: 991px){
+  #header,
+  #header .navbar{
+    background-color: var(--pk-bg-body, #fff) !important;
+    background-image: none !important;
+  }
+  #header.blur,
+  #header.blur .navbar{
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+  }
+  body.puock-dark #header,
+  body.puock-dark #header .navbar{
+    background-color: var(--pk-bg-body, #111318) !important;
+  }
+  #header .navbar{
+    box-shadow: 0 10px 26px rgba(0,0,0,.08) !important;
+  }
+  #header #logo.navbar-brand{
+    margin: 0 auto !important;
+  }
+}
+
+/* Desktop (right sidebar): stack words in the logo */
+@media (min-width: 992px){
+  #logo .txt-logo{
+    white-space: normal;
+  }
+  #logo .tech-logo{
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+    line-height: 1.05;
+  }
+  #logo .tech-logo .w1,
+  #logo .tech-logo .w2{
+    display: block;
+  }
+}
+
+/* Language menu: make hover robust + click-to-pin open (works with assets/js/lang-menu.js) */
+@media (min-width: 992px){
+  #menus ul li#menu-item-733,
+  #header #menus ul li#menu-item-733{
+    position: relative !important;
+    z-index: 200000 !important;
+  }
+
+  /* Hover bridge: small overlap area so mouse movement never "falls through" */
+  #menus ul li#menu-item-733::after,
+  #header #menus ul li#menu-item-733::after{
+    content: "";
+    position: absolute;
+    left: -24px;
+    width: 24px;
+    top: -12px;
+    bottom: -12px;
+    background: transparent;
+    z-index: 200000; /* below submenu */
+    pointer-events: none; /* avoid blocking page content */
+  }
+
+  #menus ul li#menu-item-733 > .sub-menu,
+  #header #menus ul li#menu-item-733 > .sub-menu{
+    display: block !important;
+    /* Fixed-position portal: avoids being clipped by the right sidebar scroll container */
+    position: fixed !important;
+    right: calc(var(--pk-nav-w, 200px) - 2px) !important; /* tiny overlap to avoid a 1px gap */
+    left: auto !important;
+    top: var(--pk-lang-top, 50%) !important; /* set by JS on open, fallback is 50% */
+    transform: translateY(-50%) !important;
+    z-index: 350001 !important;
+    box-shadow: 0 14px 34px rgba(0,0,0,.22) !important;
+
+    opacity: 0 !important;
+    visibility: hidden !important;
+    pointer-events: none !important;
+    /* Delay hiding a bit so it doesn't disappear too fast while moving the mouse */
+    transition: opacity .14s ease, visibility 0s linear .22s !important;
+  }
+
+  /* Show on hover/focus OR when pinned-open via JS */
+  #menus ul li#menu-item-733:hover > .sub-menu,
+  #menus ul li#menu-item-733:focus-within > .sub-menu,
+  #menus ul li#menu-item-733.pk-lang-open > .sub-menu,
+  #header #menus ul li#menu-item-733:hover > .sub-menu,
+  #header #menus ul li#menu-item-733:focus-within > .sub-menu,
+  #header #menus ul li#menu-item-733.pk-lang-open > .sub-menu{
+    opacity: 1 !important;
+    visibility: visible !important;
+    pointer-events: auto !important;
+    transition: opacity .12s ease, visibility 0s linear 0s !important;
+  }
+}
+/* Cards / boxes: clean border, barely-there shadow, consistent radius */
+.card,
+.pk-card,
+.post,
+.post-item,
+.post-item-card,
+.widget,
+.sidebar-box,
+.puock-panel,
+.p-widget,
+.p-box{
+  border-radius: var(--pk-g-box-radius);
+}
+
+/* Prefer a clean border over heavy shadows */
+.post-item-card,
+.sidebar-box,
+.p-widget,
+.p-box{
+  border: 1px solid color-mix(in srgb, var(--pk-c-border) 78%, transparent);
+  box-shadow: 0 1px 0 rgba(0,0,0,.02);
+}
+body.puock-dark .post-item-card,
+body.puock-dark .sidebar-box,
+body.puock-dark .p-widget,
+body.puock-dark .p-box{
+  border-color: color-mix(in srgb, var(--pk-c-border) 92%, transparent);
+  box-shadow: 0 1px 0 rgba(0,0,0,.18);
+}
+
+/* Buttons / inputs: modern sizing and focus behavior */
+button,
+.btn,
+input[type="button"],
+input[type="submit"],
+input[type="reset"]{
+  border-radius: 10px;
+}
+input[type="text"],
+input[type="search"],
+input[type="email"],
+input[type="url"],
+input[type="password"],
+textarea,
+select{
+  border-radius: 10px;
+  border: 1px solid color-mix(in srgb, var(--pk-c-border) 80%, transparent);
+  background: var(--pk-c-input-bg);
+}
+input:focus,
+textarea:focus,
+select:focus{
+  outline: none;
+  border-color: var(--pk-c-primary);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--pk-c-primary) 16%, transparent);
+}
+
+/* Content readability */
+.post-content,
+.entry-content,
+.puock-text{
+  font-size: 1rem;
+}
+
+/* Title separator: visible, minimalist divider under the main post/page title */
+.p-block h1#post-title{
+  display: block;
+  position: relative;
+  padding-bottom: 6px;
+  margin-bottom: 2px;
+}
+.p-block h1#post-title::after{
+  content: "";
+  display: block;
+  height: 1px;
+  width: 100%;
+  margin-top: 6px;
+  border-radius: 999px;
+  background: linear-gradient(
+    90deg,
+    var(--pk-c-primary),
+    color-mix(in srgb, var(--pk-c-primary) 22%, transparent) 42%,
+    transparent 78%
+  );
+  opacity: .95;
+}
+body.puock-dark .p-block h1#post-title::after{
+  opacity: .75;
+}
+.entry-content-box{
+  margin-top: 6px !important; /* 进一步收紧标题与正文之间的空白 */
+}
+.entry-content-box.mt20{
+  /* bootstrap 的 mt20 会用 !important，必须单独覆盖 */
+  margin-top: 8px !important;
+}
+.entry-content-box .content-main > :first-child{
+  margin-top: 0 !important;
+}
+.entry-content-box .content-main > p:first-child{
+  margin-top: 0 !important;
+}
+.entry-content > *:first-child{
+  margin-top: 0 !important;    /* 首段不再额外顶开空白 */
+}
+.post-content p,
+.entry-content p{
+  margin: 0 0 0.85em;
+}
+.post-content h1,.entry-content h1,
+.post-content h2,.entry-content h2,
+.post-content h3,.entry-content h3{
+  line-height: 1.25;
+  letter-spacing: -.01em;
+}
+
+/* Code blocks: a bit more breathing room */
+pre{
+  border-radius: 10px;
+  padding: 14px 16px;
+}
+code{
+  border-radius: 6px;
+  padding: 0 .25em;
+}
+
+/* Reduce motion for users who prefer it (good for UX + scores) */
+@media (prefers-reduced-motion: reduce){
+  *{
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* Search overlay: prevent being covered by right-side fixed nav, and avoid flex overflow */
+@media (min-width: 992px){
+  #search{
+    right: var(--pk-nav-w, 0px);
+    width: calc(100% - var(--pk-nav-w, 0px));
+  }
+  #search #search-main{
+    max-width: 860px;
+  }
+}
+
+#search .search-layout{
+  gap: 10px;
+}
+#search .search-layout .search-input{
+  min-width: 0; /* allow flex child to shrink, avoid being covered/overflow */
+}
+#search .search-layout .search-input input{
+  width: 100%;
+}
+
+/* Footer polish: clearer hierarchy + spacing */
+#footer{
+  padding: 36px 0 26px;
+}
+#footer .row{
+  row-gap: 18px;
+}
+#footer .border-bottom.border-primary{
+  border-bottom-width: 1px !important;
+}
+#footer .mt20{
+  margin-top: 14px !important;
+}
+#footer .info{
+  color: var(--pk-c-sub);
+  font-size: 14px;
+  line-height: 1.6;
+}
+#footer .info a{
+  color: inherit;
+}
+
+#footer.footer-aid{
+  padding: 58px 0 34px;
+  background: #fff;
+  color: #30343d;
+}
+#footer.footer-aid .container{
+  max-width: 100%;
+}
+#footer.footer-aid .footer-aid-inner{
+  display: flex;
+  min-height: 110px;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 22px;
+  text-align: center;
+}
+#footer.footer-aid .footer-aid-copy{
+  margin: 0;
+  color: #858b9b;
+  font-size: clamp(18px, 1.55vw, 22px);
+  font-weight: 400;
+  line-height: 1.35;
+  letter-spacing: 0;
+}
+#footer.footer-aid .footer-aid-links{
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 24px;
+  color: #2f343d;
+  font-size: clamp(19px, 1.75vw, 24px);
+  font-weight: 500;
+  line-height: 1.2;
+  letter-spacing: 0;
+}
+#footer.footer-aid .footer-aid-links a{
+  margin-right: 0 !important;
+  color: inherit;
+  text-decoration: none;
+}
+#footer.footer-aid .footer-aid-links a:hover{
+  color: var(--pk-c-primary) !important;
+  text-decoration: none;
+}
+#footer.footer-aid .footer-aid-divider{
+  color: #858b9b;
+  font-weight: 400;
+}
+body.puock-dark #footer.footer-aid{
+  background: #111418;
+  color: var(--pk-c-font);
+  border-top: 1px solid var(--pk-c-border);
+}
+body.puock-dark #footer.footer-aid .footer-aid-copy,
+body.puock-dark #footer.footer-aid .footer-aid-divider{
+  color: var(--pk-c-sub);
+}
+body.puock-dark #footer.footer-aid .footer-aid-links{
+  color: var(--pk-c-font);
+}
+
+@media (max-width: 575px){
+  #footer.footer-aid{
+    padding: 38px 0 24px;
+  }
+  #footer.footer-aid .footer-aid-inner{
+    min-height: 96px;
+    gap: 16px;
+    padding: 0 18px;
+  }
+  #footer.footer-aid .footer-aid-copy{
+    font-size: 15px;
+  }
+  #footer.footer-aid .footer-aid-links{
+    gap: 18px;
+    font-size: 18px;
+  }
+}
+
+/* Tech gradient text logo */
+.tech-logo{
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  background: linear-gradient(120deg,
+    #4ac8ff 0%,
+    #6f7cff 35%,
+    #8b5dff 68%,
+    #ff7ad6 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+          background-clip: text;
+          color: transparent;
+  text-shadow:
+    0 6px 18px rgba(74, 200, 255, 0.25),
+    0 3px 10px rgba(143, 155, 255, 0.18);
+}
+body.puock-dark .tech-logo{
+  background: linear-gradient(120deg,
+    #7ad8ff 0%,
+    #8f9bff 35%,
+    #b17cff 68%,
+    #ff94e4 100%);
+  text-shadow:
+    0 6px 18px rgba(122, 216, 255, 0.28),
+    0 3px 10px rgba(177, 124, 255, 0.2);
+}
+
+/* Logo sizing on small screens */
+@media (max-width: 575px){
+  #logo{
+    width: auto !important;
+    height: auto !important;
+    line-height: 1.2 !important;
+  }
+  .tech-logo{
+    font-size: 20px !important;
+    letter-spacing: 0.01em;
+  }
+}
+
+/* Dark mode: floating actions must stay visible even if header inline CSS resets button styles */
+body.puock-dark #rb-float-actions button.p-block{
+  background: var(--pk-bg-box) !important;
+  border: 1px solid var(--pk-c-border) !important;
+  color: var(--pk-c-font) !important;
+  box-shadow: 0 8px 18px rgba(0,0,0,.35) !important;
+}
+body.puock-dark #rb-float-actions button.p-block .pk-icon{
+  color: inherit !important;
+}
+
+/* Also cover non-button float action items (some are <a class="p-block">) */
+body.puock-dark #rb-float-actions .p-block{
+  background: var(--pk-bg-box) !important;
+  border: 1px solid var(--pk-c-border) !important;
+  color: var(--pk-c-font) !important;
+}
+body.puock-dark #rb-float-actions .p-block .pk-icon{
+  color: inherit !important;
+}
+
+/* Mobile header icons (search + theme toggle) should always be visible in dark mode */
+body.puock-dark #header .mobile-menus{
+  color: var(--pk-c-font) !important;
+}
+body.puock-dark #header .mobile-menus .pk-icon{
+  color: inherit !important;
+}
+
+/* Layout guard: force the vertical nav to the RIGHT on desktop (some custom CSS may set left:0) */
+@media (min-width: 992px){
+  body{
+    padding-left: 0 !important;
+    padding-right: var(--pk-nav-w, 0px) !important;
+  }
+  #header{
+    left: auto !important;
+    right: 0 !important;
+    border-right: 0 !important;
+    border-left: 1px solid var(--pk-c-border) !important;
+  }
+  #rb-float-actions{
+    right: calc(var(--pk-nav-w, 0px) + 10px) !important;
+  }
+}
+
+/* 2026 visual refresh: calmer product-style surfaces + cleaner title treatment */
+:root{
+  --pk-ui-page: #f6f8fb;
+  --pk-ui-surface: #ffffff;
+  --pk-ui-surface-2: #f9fbff;
+  --pk-ui-border: #e5e9f0;
+  --pk-ui-ink: #18202f;
+  --pk-ui-muted: #6f7787;
+  --pk-ui-shadow: 0 10px 28px rgba(18, 28, 45, .07);
+}
+
+body:not(.puock-dark){
+  --pk-bg-body: var(--pk-ui-page);
+  --pk-bg-box: var(--pk-ui-surface);
+  --pk-bg-box-content: var(--pk-ui-surface-2);
+  --pk-c-font: var(--pk-ui-ink);
+  --pk-c-sub: var(--pk-ui-muted);
+  --pk-c-border: var(--pk-ui-border);
+  background:
+    linear-gradient(180deg, #fbfcff 0%, var(--pk-ui-page) 340px, var(--pk-ui-page) 100%) fixed;
+}
+
+body.puock-dark{
+  --pk-ui-page: #101114;
+  --pk-ui-surface: #17191f;
+  --pk-ui-surface-2: #13151a;
+  --pk-ui-border: #262b35;
+  --pk-ui-ink: #edf0f5;
+  --pk-ui-muted: #a4acba;
+  --pk-ui-shadow: 0 14px 34px rgba(0, 0, 0, .34);
+}
+
+/* Header and wordmark */
+#header{
+  background: color-mix(in srgb, var(--pk-bg-box) 94%, transparent) !important;
+}
+#header .navbar{
+  box-shadow: none !important;
+}
+#logo .tech-logo,
+body.puock-dark #logo .tech-logo{
+  display: inline-flex;
+  align-items: baseline;
+  gap: .34em;
+  padding: 0;
+  color: var(--pk-c-font) !important;
+  -webkit-text-fill-color: currentColor !important;
+  background: none !important;
+  font-size: clamp(18px, 1.8vw, 23px) !important;
+  font-weight: 820;
+  line-height: 1.05;
+  letter-spacing: 0;
+  text-shadow: none !important;
+}
+#logo .tech-logo .w1,
+#logo .tech-logo .w2{
+  display: inline;
+}
+#logo .tech-logo .w2{
+  color: var(--pk-c-primary);
+  -webkit-text-fill-color: var(--pk-c-primary);
+}
+#logo .tech-logo::before,
+#logo .tech-logo::after{
+  display: none !important;
+}
+
+@media (min-width: 992px){
+  #header{
+    border-left: 1px solid var(--pk-c-border) !important;
+  }
+  #header .navbar > .container{
+    gap: 18px !important;
+    padding: 22px 14px 18px !important;
+  }
+  #header #logo.navbar-brand{
+    display: flex;
+    width: 100% !important;
+    min-height: 38px;
+    margin: 0 0 10px !important;
+    padding: 0 !important;
+    align-items: center;
+    justify-content: center;
+  }
+  #logo .tech-logo{
+    flex-direction: row;
+    align-items: center;
+    justify-content: center;
+    gap: .28em;
+    max-width: 100%;
+    white-space: nowrap !important;
+    font-size: 20px !important;
+    line-height: 1.05;
+  }
+  #logo .tech-logo .w1,
+  #logo .tech-logo .w2{
+    display: inline !important;
+  }
+  #header .puock-links,
+  #header #menus{
+    width: 100%;
+  }
+  #header #menus ul{
+    gap: 9px !important;
+  }
+  #header #menus ul > li{
+    width: 100%;
+  }
+  #header #menus a{
+    width: auto !important;
+    min-width: 112px;
+    max-width: 148px;
+    min-height: 38px;
+    margin: 0 auto;
+    padding: 8px 10px !important;
+    border: 1px solid transparent;
+    border-radius: 8px;
+    color: var(--pk-c-font) !important;
+    font-size: 15px;
+    font-weight: 680;
+    line-height: 1.2;
+    text-align: center;
+    white-space: nowrap;
+  }
+  #header #menus ul > li > a{
+    justify-content: center !important;
+  }
+  #header #menus a:hover{
+    border-color: color-mix(in srgb, var(--pk-c-primary) 18%, transparent);
+    background: color-mix(in srgb, var(--pk-c-primary) 8%, transparent) !important;
+    color: var(--pk-c-primary) !important;
+  }
+  #header #menus li.menu-current > a,
+  #header #menus li.current-menu-item > a,
+  #header #menus li.current_page_item > a{
+    border-color: color-mix(in srgb, var(--pk-c-primary) 28%, var(--pk-c-border));
+    background: color-mix(in srgb, var(--pk-c-primary) 7%, transparent) !important;
+    color: var(--pk-c-font) !important;
+    box-shadow: none !important;
+  }
+  body.puock-dark #header{
+    background: #111418 !important;
+  }
+  body.puock-dark #header #menus a:hover,
+  body.puock-dark #header #menus li.menu-current > a,
+  body.puock-dark #header #menus li.current-menu-item > a,
+  body.puock-dark #header #menus li.current_page_item > a{
+    background: rgba(47, 105, 255, .12) !important;
+    border-color: rgba(86, 132, 255, .32);
+  }
+}
+
+/* Main content surfaces */
+.p-block,
+.post-item-list,
+.post-item-card .post-item-block,
+.pk-widget,
+.post-toc-sidebar .toc-wrapper{
+  background: var(--pk-bg-box);
+  border: 1px solid var(--pk-c-border);
+  border-radius: 12px;
+  box-shadow: var(--pk-ui-shadow);
+}
+
+.post-item-card .post-item-block,
+.post-item-list{
+  overflow: hidden;
+  transition: transform .18s ease, border-color .18s ease, box-shadow .18s ease;
+}
+.post-item-card .post-item-block:hover,
+.post-item-list:hover{
+  transform: translateY(-2px);
+  border-color: color-mix(in srgb, var(--pk-c-primary) 34%, var(--pk-c-border));
+  box-shadow: 0 16px 36px rgba(18, 28, 45, .1);
+}
+body.puock-dark .post-item-card .post-item-block:hover,
+body.puock-dark .post-item-list:hover{
+  box-shadow: 0 18px 36px rgba(0, 0, 0, .42);
+}
+
+.post-item .thumbnail img{
+  transition: transform .22s ease, filter .22s ease;
+}
+.post-item:hover .thumbnail img{
+  transform: scale(1.025);
+  filter: saturate(1.04) contrast(1.02);
+}
+
+.post-item .info-title{
+  font-size: 17px;
+  line-height: 1.45;
+  letter-spacing: 0;
+}
+.post-item .info-title a{
+  color: var(--pk-c-font) !important;
+  text-decoration: none;
+}
+.post-item .info-title a:hover{
+  color: var(--pk-c-primary) !important;
+}
+.post-item .info-meta{
+  color: var(--pk-c-sub);
+  line-height: 1.7;
+}
+.post-item .info-meta,
+.post-item .info-meta .text-2line{
+  min-height: calc(1.7em * 2);
+}
+.post-item-list .info-meta{
+  max-width: 880px;
+}
+
+/* Main post/page title */
+.p-block h1#post-title{
+  margin: 0;
+  padding: 0 0 16px;
+  color: var(--pk-c-font);
+  font-size: clamp(26px, 3vw, 38px);
+  font-weight: 780;
+  line-height: 1.18;
+  letter-spacing: 0;
+}
+.p-block h1#post-title::after{
+  width: 56px;
+  height: 3px;
+  margin-top: 14px;
+  background: var(--pk-c-primary);
+  opacity: 1;
+}
+
+.entry-content,
+.content-main{
+  color: var(--pk-c-font);
+}
+.entry-content h2,
+.post-content h2{
+  margin-top: 1.75em;
+  margin-bottom: .7em;
+  padding-left: 0;
+  font-size: clamp(21px, 2.2vw, 28px);
+  font-weight: 740;
+  line-height: 1.28;
+  color: var(--pk-c-font);
+}
+.entry-content h2::before,
+.post-content h2::before{
+  display: none;
+}
+.entry-content h2::after,
+.post-content h2::after{
+  content: "";
+  display: block;
+  width: 36px;
+  height: 2px;
+  margin-top: 9px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--pk-c-primary) 78%, var(--pk-c-font));
+}
+
+.badge{
+  border-radius: 7px;
+  font-weight: 600;
+}
+
+@media (max-width: 575px){
+  #logo .tech-logo{
+    font-size: 20px !important;
+  }
+  .p-block h1#post-title{
+    font-size: 26px;
+  }
+  .post-item-card .post-item-block:hover,
+  .post-item-list:hover{
+    transform: none;
+  }
+}
