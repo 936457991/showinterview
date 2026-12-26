@@ -364,8 +364,6 @@
             background: transparent;
         }
 
-        /* 修复「右侧竖排导航」下 Language 子菜单被固定到屏幕中间导致的 hover 断开问题
-           让 Language 子菜单和其他子菜单一样，贴着菜单项弹出（无大间隙） */
         @media (min-width: 992px) {
             /* 右侧竖排导航模式下，确保 header 不裁剪子菜单，且层级足够高 */
             #header,
@@ -376,16 +374,6 @@
             #header {
                 z-index: 99999 !important;
             }
-
-            #header #menus li.lang-item > .sub-menu,
-            #header #menus #menu-item-733 > .sub-menu {
-                position: absolute !important;
-                top: 0 !important;
-                right: 100% !important;
-                left: auto !important;
-                bottom: auto !important;
-                transform: none !important;
-            }
         }
 
         /* 修复浅色主题下子菜单文字颜色，确保可读性 */
@@ -393,7 +381,7 @@
             color: var(--pk-c-font) !important;
         }
         
-        /* 子菜单悬停/当前菜单项状态 - 背景色和文字色（Language 的“当前语言”不走主题色选中态） */
+        /* 子菜单悬停/当前菜单项状态 - 背景色和文字色 */
         #menus ul .sub-menu li:hover,
         #menus ul .sub-menu li.menu-current,
         #menus ul .sub-menu li.current-menu-item {
@@ -404,85 +392,6 @@
         #menus ul .sub-menu li.menu-current a,
         #menus ul .sub-menu li.current-menu-item a {
             color: var(--pk-c-light) !important;
-        }
-
-        /* Language 整个子菜单：统一取消主题色，全部使用浅色背景+黑字 */
-        /* 针对 #menu-item-733（Language菜单）的所有子菜单项 */
-        #header #menus ul li#menu-item-733 .sub-menu li,
-        #menus ul li#menu-item-733 .sub-menu li {
-            background-color: transparent !important;
-        }
-        
-        /* Language 子菜单项 hover 时：浅色背景（不用主题色） */
-        #header #menus ul li#menu-item-733 .sub-menu li:hover,
-        #menus ul li#menu-item-733 .sub-menu li:hover {
-            background-color: var(--pk-bg-box-content) !important;
-        }
-        
-        /* Language 当前选中语言：加深背景色（rgba半透明，深浅主题通用） */
-        #header #menus ul li#menu-item-733 .sub-menu li.current-language-menu-item,
-        #menus ul li#menu-item-733 .sub-menu li.current-language-menu-item {
-            background-color: rgba(0, 0, 0, 0.15) !important;
-        }
-        
-        /* Language 所有子菜单项的文字：黑色（包括normal和hover状态） */
-        #header #menus ul li#menu-item-733 .sub-menu li a,
-        #header #menus ul li#menu-item-733 .sub-menu li:hover a,
-        #header #menus ul li#menu-item-733 .sub-menu li.current-language-menu-item a,
-        #header #menus ul li#menu-item-733 .sub-menu li.current-language-menu-item:hover a,
-        #menus ul li#menu-item-733 .sub-menu li a,
-        #menus ul li#menu-item-733 .sub-menu li:hover a,
-        #menus ul li#menu-item-733 .sub-menu li.current-language-menu-item a,
-        #menus ul li#menu-item-733 .sub-menu li.current-language-menu-item:hover a {
-            color: var(--pk-c-font) !important;
-        }
-
-        /* Language 子菜单（桌面端）：
-           之前用 position:fixed 把菜单放到远离触发点的位置，中间会出现“hover 空隙”，鼠标移动过去就会消失。
-           改为：submenu 仍然脱离裁剪，但用 position:absolute 贴在触发项左侧（无缝衔接），并用 opacity/visibility 控制显隐。 */
-        @media (min-width: 992px){
-            #menus ul li#menu-item-733,
-            #header #menus ul li#menu-item-733{
-                position: relative !important;
-                z-index: 200000 !important;
-            }
-
-            #menus ul li#menu-item-733 > .sub-menu,
-            #header #menus ul li#menu-item-733 > .sub-menu{
-                display: block !important; /* 关键：永远存在，鼠标才能移入 */
-                /* Fixed-position portal: avoid being clipped by the right sidebar scroll container */
-                position: fixed !important;
-                right: calc(var(--pk-nav-w, 200px) - 2px) !important; /* 与导航边缘轻微重叠，避免 1-2px hover 断层 */
-                left: auto !important;
-                top: var(--pk-lang-top, 50%) !important; /* JS 会在打开时设置精确 top，fallback 50% */
-                bottom: auto !important;
-                transform: translateY(-50%) !important;
-                z-index: 350001 !important; /* 提升层级，避免被正文/图片遮挡 */
-                overflow: visible !important;
-                width: 260px !important;
-                max-width: min(260px, calc(100vw - var(--pk-nav-w, 200px) - 24px)) !important;
-                box-shadow: 0 12px 28px rgba(0,0,0,.18) !important;
-
-                /* 默认隐藏（通过 opacity/visibility） */
-                opacity: 0 !important;
-                visibility: hidden !important;
-                pointer-events: none !important;
-                /* 不要消失太快：visibility 延迟 220ms（鼠标移动到子菜单更从容） */
-                transition: opacity 0.14s ease, visibility 0s linear 0.22s !important;
-            }
-
-            /* 父 li hover / focus-within 或子菜单 hover 时显示 */
-            #menus ul li#menu-item-733:hover > .sub-menu,
-            #menus ul li#menu-item-733:focus-within > .sub-menu,
-            #menus ul li#menu-item-733 > .sub-menu:hover,
-            #header #menus ul li#menu-item-733:hover > .sub-menu,
-            #header #menus ul li#menu-item-733:focus-within > .sub-menu,
-            #header #menus ul li#menu-item-733 > .sub-menu:hover{
-                opacity: 1 !important;
-                visibility: visible !important;
-                pointer-events: auto !important;
-                transition: opacity 0.12s ease, visibility 0s linear 0s !important;
-            }
         }
 
         /* 强制：导航固定在右侧（覆盖可能把导航放左侧的样式） */
@@ -498,7 +407,7 @@
                 left: auto !important;
                 width: var(--pk-nav-w, 200px) !important;
                 height: 100vh !important;
-                /* 关键：提升整个右侧导航层级，避免 Language 下拉被正文（图片/卡片）盖住 */
+                /* 关键：提升整个右侧导航层级，避免下拉被正文（图片/卡片）盖住 */
                 z-index: 300000 !important;
                 border-left: 1px solid var(--pk-c-border) !important;
                 border-right: 0 !important;
@@ -525,30 +434,17 @@
             }
         }
 
-        /* 再兜底一次：只对 Language 子菜单禁用过渡/动画（闪烁的根因通常来自 li 的 transition: all） */
-        #menus ul li#menu-item-733 > a,
-        #menus ul li#menu-item-733 .sub-menu li,
-        #menus ul li#menu-item-733 .sub-menu li a,
-        #header #menus ul li#menu-item-733 > a,
-        #header #menus ul li#menu-item-733 .sub-menu li,
-        #header #menus ul li#menu-item-733 .sub-menu li a {
-            transition: none !important;
-            animation: none !important;
-        }
-
-        /* 注：右侧竖排导航的语言子菜单选中态也遵循“浅色背景+黑字”，无需额外覆盖 */
-        
         /* 确保第一个和最后一个项目的圆角 */
         #menus ul .sub-menu li:hover:first-child,
         #menus ul .sub-menu li.menu-current:first-child,
-        #menus ul .sub-menu li.current-lang:first-child {
+        #menus ul .sub-menu li.current-menu-item:first-child {
             border-top-left-radius: 6px;
             border-top-right-radius: 6px;
         }
         
         #menus ul .sub-menu li:hover:last-child,
         #menus ul .sub-menu li.menu-current:last-child,
-        #menus ul .sub-menu li.current-lang:last-child {
+        #menus ul .sub-menu li.current-menu-item:last-child {
             border-bottom-left-radius: 6px;
             border-bottom-right-radius: 6px;
         }

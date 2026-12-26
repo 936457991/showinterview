@@ -1,0 +1,31 @@
+.interviewshow-reading a {
+	overflow-wrap: anywhere;
+}
+
+@media screen {
+	#post-main .content-main pre.interviewshow-folded {
+		max-height: 14em;
+		max-height: calc(8lh + 2em);
+		overflow-y: hidden;
+	}
+
+	#post-main .interviewshow-toggle {
+		display: block;
+		width: 100%;
+		padding: .6em;
+		margin: .25em 0 1.5em;
+		border: 1px solid var(--pk-c-border, #ccd5e0);
+		border-radius: 6px;
+		background: var(--pk-bg-box-content, #f5f8ff);
+		color: var(--pk-c-primary, #205bde);
+		cursor: pointer;
+	}
+
+	#post-main .interviewshow-toggle:focus-visible {
+		outline: 2px solid currentColor;
+	}
+}
+
+@media print {
+	.interviewshow-toggle { display: none; }
+}

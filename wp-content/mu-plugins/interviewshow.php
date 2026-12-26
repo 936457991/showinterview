@@ -1,10 +1,10 @@
 <?php
 /**
  * Plugin Name: Interview Show public pages
- * Description: Front-end language, site identity and retired entry points.
+ * Description: 中文前台、文章推荐、搜索引擎优化和旧链接跳转。
  */
 
-namespace CSVOPrep\Site;
+namespace InterviewShow\Site;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -14,7 +14,8 @@ const SHOW_ROUTES = array(
 	'price'      => 'services',
 );
 
-/** Leave other installations using the shared MU plugins alone. */
+require_once __DIR__ . '/interviewshow/articles.php';
+
 function is_interview_show() {
 	return 'interviewshow' === get_template();
 }
@@ -77,10 +78,40 @@ add_action( 'setup_theme', static function () {
 	}, 20 );
 } );
 
+function public_byline( $name ) {
+	return is_string( $name ) && is_email( trim( $name ) ) ? SHOW_BRAND : $name;
+}
+
+// Keep author email addresses out of public bylines and structured data.
+add_action( 'wp', static function () {
+	if ( is_admin() || wp_is_json_request() || ! is_interview_show() ) {
+		return;
+	}
+	add_filter( 'the_author', __NAMESPACE__ . '\\public_byline', 30 );
+	add_filter( 'get_the_author_display_name', __NAMESPACE__ . '\\public_byline', 30 );
+	add_filter( 'aioseo_schema_output', static function ( $nodes ) {
+		foreach ( $nodes as &$node ) {
+			if ( is_array( $node ) && isset( $node['name'] ) && 'Person' === ( $node['@type'] ?? '' ) && is_email( $node['name'] ) ) {
+				$node['name'] = SHOW_BRAND;
+				$node['@type'] = 'Organization';
+				unset( $node['email'], $node['givenName'], $node['familyName'] );
+			}
+		}
+		return $nodes;
+	} );
+	if ( is_author() && is_email( get_queried_object()->display_name ) ) {
+		add_filter( 'aioseo_title', static fn() => SHOW_BRAND . ' 编辑团队的文章' );
+	}
+	add_filter( 'option_date_format', static fn() => 'Y年n月j日' );
+	add_filter( 'nav_menu_item_title', static fn( $label ) => 'Blog' === $label ? '案例分享' : $label, 50 );
+} );
+
 add_action( 'wp', static function () {
 	if ( is_admin() || is_feed() || is_embed() || wp_is_json_request() || ! is_interview_show() ) {
 		return;
 	}
+
+	register_article_features();
 
 	add_action( 'template_redirect', static function () {
 		if ( ! in_array( $_SERVER['REQUEST_METHOD'] ?? '', array( 'GET', 'HEAD' ), true ) ) {
@@ -130,6 +161,24 @@ add_action( 'wp', static function () {
 
 	// AIOSEO Lite omits category social tags. Reuse its canonical, including pagination.
 	if ( is_category() ) {
+		$term = get_queried_object();
+		$copy = array(
+			'oa'    => array( 'OA 在线笔试题解', '按公司查看笔试题型、解题思路、边界条件和时间安排。' ),
+			'vo'    => array( 'VO 技术面试经验', '从技术电话面试到终面，了解各轮编程、系统设计和行为面试的考查重点。' ),
+			'guide' => array( '求职指南', '了解北美技术岗位的求职流程和面试准备方法。' ),
+			'news'  => array( '海外求职动态', '查看海外科技岗位、招聘流程与求职准备的最新动态。' ),
+		);
+		list( $title, $intro ) = $copy[ $term->slug ] ?? array( $term->name, '浏览本分类的文章。' );
+		$number = (int) get_query_var( 'paged' );
+		$suffix = $number > 1 ? ' · ' . $number : '';
+		add_filter( 'aioseo_title', static fn() => $title . $suffix . ' - ' . SHOW_BRAND );
+		add_filter( 'aioseo_description', static fn() => $intro );
+		if ( is_category( 1 ) || empty( $GLOBALS['wp_query']->posts ) ) {
+			add_filter( 'aioseo_robots_meta', static fn( $attributes ) => array_merge( $attributes, array( 'noindex' => 'noindex' ) ) );
+		} elseif ( $number > 1 && get_option( 'blog_public' ) ) {
+			add_filter( 'aioseo_robots_meta', static fn( $attributes ) => array_diff_key( $attributes, array( 'noindex' => 1, 'nofollow' => 1 ) ) );
+		}
+
 		add_action( 'wp_head', static function () {
 			if ( ! did_filter( 'aioseo_meta_views' ) || did_filter( 'aioseo_facebook_tags' ) || ! function_exists( 'aioseo' ) ) {
 				return;

@@ -328,60 +328,6 @@ body.puock-dark #logo .tech-logo::before{
   }
 }
 
-/* Language menu: make hover robust + click-to-pin open (works with assets/js/lang-menu.js) */
-@media (min-width: 992px){
-  #menus ul li#menu-item-733,
-  #header #menus ul li#menu-item-733{
-    position: relative !important;
-    z-index: 200000 !important;
-  }
-
-  /* Hover bridge: small overlap area so mouse movement never "falls through" */
-  #menus ul li#menu-item-733::after,
-  #header #menus ul li#menu-item-733::after{
-    content: "";
-    position: absolute;
-    left: -24px;
-    width: 24px;
-    top: -12px;
-    bottom: -12px;
-    background: transparent;
-    z-index: 200000; /* below submenu */
-    pointer-events: none; /* avoid blocking page content */
-  }
-
-  #menus ul li#menu-item-733 > .sub-menu,
-  #header #menus ul li#menu-item-733 > .sub-menu{
-    display: block !important;
-    /* Fixed-position portal: avoids being clipped by the right sidebar scroll container */
-    position: fixed !important;
-    right: calc(var(--pk-nav-w, 200px) - 2px) !important; /* tiny overlap to avoid a 1px gap */
-    left: auto !important;
-    top: var(--pk-lang-top, 50%) !important; /* set by JS on open, fallback is 50% */
-    transform: translateY(-50%) !important;
-    z-index: 350001 !important;
-    box-shadow: 0 14px 34px rgba(0,0,0,.22) !important;
-
-    opacity: 0 !important;
-    visibility: hidden !important;
-    pointer-events: none !important;
-    /* Delay hiding a bit so it doesn't disappear too fast while moving the mouse */
-    transition: opacity .14s ease, visibility 0s linear .22s !important;
-  }
-
-  /* Show on hover/focus OR when pinned-open via JS */
-  #menus ul li#menu-item-733:hover > .sub-menu,
-  #menus ul li#menu-item-733:focus-within > .sub-menu,
-  #menus ul li#menu-item-733.pk-lang-open > .sub-menu,
-  #header #menus ul li#menu-item-733:hover > .sub-menu,
-  #header #menus ul li#menu-item-733:focus-within > .sub-menu,
-  #header #menus ul li#menu-item-733.pk-lang-open > .sub-menu{
-    opacity: 1 !important;
-    visibility: visible !important;
-    pointer-events: auto !important;
-    transition: opacity .12s ease, visibility 0s linear 0s !important;
-  }
-}
 /* Cards / boxes: clean border, barely-there shadow, consistent radius */
 .card,
 .pk-card,

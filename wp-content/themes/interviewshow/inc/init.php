@@ -340,7 +340,7 @@ function pk_init_register_assets()
     // Cache-busting for custom assets: bump this suffix when you update custom CSS/JS.
     // (User-requested: do NOT use filemtime())
     // Bump this suffix to bust caches when you update custom CSS/JS.
-    $pk_custom_assets_ver = PUOCK_CUR_VER_STR . '.27';
+    $pk_custom_assets_ver = PUOCK_CUR_VER_STR . '.28';
     // Small, safe UI overrides (modern typography + cards/buttons)
     wp_enqueue_style('puock-beautify', $pk_theme_uri . '/assets/css/beautify.css', ['puock'], $pk_custom_assets_ver);
     // Add a bit of color (optional)
@@ -360,8 +360,6 @@ function pk_init_register_assets()
         wp_enqueue_script('puock-gt4', pk_get_static_url() . '/assets/libs/gt4.js', [], PUOCK_CUR_VER_STR, true);
     }
     wp_enqueue_script('puock', pk_get_static_url() . '/assets/dist/js/puock.min.js', array('puock-libs'), PUOCK_CUR_VER_STR, true);
-    // Language menu: click-to-pin open + outside click to close (helps hover-gap + mobile)
-    wp_enqueue_script('puock-lang-menu', $pk_theme_uri . '/assets/js/lang-menu.js', [], $pk_custom_assets_ver, true);
     // Fireworks effect (optional, lightweight; respects prefers-reduced-motion in JS)
     if (pk_is_checked('style_fireworks', true)) {
         wp_enqueue_script('puock-fireworks', $pk_theme_uri . '/assets/js/fireworks.js', [], $pk_custom_assets_ver, true);
@@ -516,7 +514,7 @@ function pk_init_register_assets()
             #header #menus ul > li:hover .menu-sub-icon,
             #header #menus ul > li.menu-current .menu-sub-icon{transform:rotate(0deg);}
 
-            /* add caret for items that have children (e.g. language switcher) */
+            /* add caret for items that have children */
             #header #menus li.menu-item-has-children > a:after,
             #header #menus li.page_item_has_children > a:after{
                 content:"›";
@@ -541,20 +539,6 @@ function pk_init_register_assets()
                 box-shadow:0 10px 28px rgba(0,0,0,.12)!important;
                 background:var(--pk-bg-box)!important;
                 z-index:4000;
-            }
-            /* language submenu: fixed position centered vertically on screen */
-            #header #menus li.lang-item > .sub-menu,
-            #header #menus #menu-item-733 > .sub-menu{
-                position:fixed!important;
-                right:calc(var(--pk-nav-w) + 20px)!important;
-                left:auto!important;
-                top:50%!important;
-                bottom:auto!important;
-                transform:translateY(-50%)!important;
-                z-index:9999!important;
-                /* ensure visibility with stronger shadow and border */
-                box-shadow:0 12px 32px rgba(0,0,0,.2), 0 0 1px rgba(0,0,0,.3)!important;
-                border:1px solid var(--pk-c-border)!important;
             }
             /* hover bridge: keep submenu open when moving mouse across the edge */
             #header #menus .sub-menu:before{
@@ -589,7 +573,6 @@ function pk_init_register_assets()
                 /* prevent color flashing due to global transitions */
                 transition:none!important;
             }
-            /* some language switchers render current language as <span> instead of <a> */
             #header #menus .sub-menu li > span{
                 width:100%;
                 display:flex;
@@ -613,47 +596,25 @@ function pk_init_register_assets()
                 color: var(--pk-c-light) !important;
             }
 
-            /* language switcher: keep BLACK text in LIGHT mode even when hovered/selected */
-            body:not(.puock-dark) #header #menus .sub-menu li.lang-item:hover,
-            body:not(.puock-dark) #header #menus .sub-menu li.lang-item.menu-current,
-            body:not(.puock-dark) #header #menus .sub-menu li.lang-item.current-lang{
-                background: var(--pk-bg-box-content) !important;
-            }
-            body:not(.puock-dark) #header #menus .sub-menu li.lang-item:hover a,
-            body:not(.puock-dark) #header #menus .sub-menu li.lang-item.menu-current a,
-            body:not(.puock-dark) #header #menus .sub-menu li.lang-item.current-lang a{
-                color: var(--pk-c-font) !important;
-            }
-            body:not(.puock-dark) #header #menus .sub-menu li.lang-item:hover > span,
-            body:not(.puock-dark) #header #menus .sub-menu li.lang-item.menu-current > span,
-            body:not(.puock-dark) #header #menus .sub-menu li.lang-item.current-lang > span{
-                color: var(--pk-c-font) !important;
-            }
-
-            /* current language / current menu item should stay readable on light background */
-            #header #menus .sub-menu li.current-lang,
+            /* current menu item should stay readable on light background */
             #header #menus .sub-menu li.current-menu-item,
             #header #menus .sub-menu li.current_page_item{
                 /* stable selection background (dark-mode friendly) */
                 background: rgba(0,0,0,.03);
             }
-            #header #menus .sub-menu li.current-lang a,
             #header #menus .sub-menu li.current-menu-item a,
             #header #menus .sub-menu li.current_page_item a{
                 color: var(--pk-c-primary) !important;
             }
-            body.puock-dark #header #menus .sub-menu li.current-lang,
             body.puock-dark #header #menus .sub-menu li.current-menu-item,
             body.puock-dark #header #menus .sub-menu li.current_page_item{
                 background: rgba(255,255,255,.06);
             }
             /* hover should still win */
-            #header #menus .sub-menu li.current-lang:hover,
             #header #menus .sub-menu li.current-menu-item:hover,
             #header #menus .sub-menu li.current_page_item:hover{
                 background-color: var(--pk-c-primary);
             }
-            #header #menus .sub-menu li.current-lang:hover a,
             #header #menus .sub-menu li.current-menu-item:hover a,
             #header #menus .sub-menu li.current_page_item:hover a{
                 color: var(--pk-c-light) !important;

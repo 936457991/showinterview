@@ -330,45 +330,5 @@
 </script>
 <?php endif; ?>
 
-<!-- Language菜单样式强制注入（绕过缓存） -->
-<script>
-(function() {
-    'use strict';
-    
-    // 动态注入CSS，确保Language菜单样式正确
-    const style = document.createElement('style');
-    style.id = 'language-menu-override';
-    style.textContent = `
-        /* Language子菜单：统一黑字+浅色背景（强制注入，版本:${Date.now()}） */
-        #header #menus ul li#menu-item-733 .sub-menu li,
-        #menus ul li#menu-item-733 .sub-menu li {
-            background-color: transparent !important;
-        }
-        
-        #header #menus ul li#menu-item-733 .sub-menu li:hover,
-        #menus ul li#menu-item-733 .sub-menu li:hover {
-            background-color: var(--pk-bg-box-content) !important;
-        }
-        
-        #header #menus ul li#menu-item-733 .sub-menu li.current-language-menu-item,
-        #menus ul li#menu-item-733 .sub-menu li.current-language-menu-item {
-            background-color: rgba(0, 0, 0, 0.15) !important;
-        }
-        
-        #header #menus ul li#menu-item-733 .sub-menu li a,
-        #header #menus ul li#menu-item-733 .sub-menu li:hover a,
-        #header #menus ul li#menu-item-733 .sub-menu li.current-language-menu-item a,
-        #header #menus ul li#menu-item-733 .sub-menu li.current-language-menu-item:hover a,
-        #menus ul li#menu-item-733 .sub-menu li a,
-        #menus ul li#menu-item-733 .sub-menu li:hover a,
-        #menus ul li#menu-item-733 .sub-menu li.current-language-menu-item a,
-        #menus ul li#menu-item-733 .sub-menu li.current-language-menu-item:hover a {
-            color: var(--pk-c-font) !important;
-        }
-    `;
-    document.head.appendChild(style);
-})();
-</script>
-
 </body>
 </html>
