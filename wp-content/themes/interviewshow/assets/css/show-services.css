@@ -20,8 +20,9 @@ html:has(#svcContact[open]){overflow:hidden}
 #svcContact .svcX:hover{background:var(--show-tint)}
 #svcContact a{color:var(--pk-c-primary);font-weight:600;font-size:15px}
 #svcContact a+a{margin-left:22px}
-#svcContact #svcTip{font-size:13px;color:var(--pk-c-sub)}
-#svcContact #svcTip:empty{display:none}
+#svcContact #svcCopy{min-width:110px;min-height:42px;border:1px solid currentColor;white-space:nowrap}
+#svcContact #svcCopy:hover{background:var(--show-copy)}
+#svcContact #svcCopy[data-copy-state]{background:transparent;color:var(--pk-c-font)}
 @media(max-width:740px){#page.container-fluid:has(.show-services){margin-top:22px!important} .show-services [id]{scroll-margin-top:76px}}
 .show-services :is(.svcA,.svcB){--muted:var(--pk-c-sub);--rust:#b43e18}
 .show-services :is(.svcA,.svcB) p.origin{color:#27251f!important;font-size:clamp(15px,1.24vw,18px)!important;padding:0;margin:18px 0 10px;border:0;background:transparent;text-align:left;line-height:1.55}

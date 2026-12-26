@@ -664,9 +664,6 @@ function pk_get_main_menu($mobile = false)
         $avatar = get_avatar_url($user->user_email);
         $out .= '<li><a ' . (pk_is_checked('user_center') ? '' : 'data-no-instant') . ' data-bs-toggle="tooltip" title="用户中心" href="' . pk_user_center_url() . '"><img alt="用户中心" src="' . $avatar . '" class="min-avatar"></a></li>';
     }
-    if (!$mobile) {
-        $out .= '<li><a class="search-modal-btn" aria-label="搜索" aria-controls="search" aria-expanded="false" data-bs-toggle="tooltip" title="搜索" href="#" onclick="event.preventDefault();" rel="nofollow">' . pk_get_svg_icon('search', 'pk-icon') . '</a></li>';
-    }
     $out .= '</ul>';
     return $out;
 }

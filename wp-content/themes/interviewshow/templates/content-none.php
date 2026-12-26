@@ -1,21 +1,10 @@
-<div class="p-block">
-    <div class="t-lg puock-text text-center">暂未找到你想要的内容</div>
-    <div class="mt20">
-        <div>
-            <div class="w-100">
-                <div class="container">
-                    <form class="global-search-form" action="<?php echo home_url() ?>">
-                        <div class="row">
-                            <div class="col-12">
-                                <input type="text" name="s" class="form-control" placeholder="或许你可以尝试搜索一下">
-                            </div>
-                            <div class="mt20 col-12 text-center">
-                                <button class="btn-dark btn btn-sm"><?php pk_svg_icon('search', 'pk-icon mr-1') ?>开始搜索</button>
-                            </div>
-                        </div>
-                    </form>
-                </div>
-            </div>
-        </div>
-    </div>
+<div class="show-list-tools show-index">
+    <?php if (is_search()): ?><p>搜索结果 <em>0</em></p><?php endif; ?>
+    <?php get_template_part('templates/show-search'); ?>
+</div>
+<div class="p-block text-center">
+    <p>没有找到匹配的内容，换个公司名或关键词试试。</p>
+    <?php if ($blog_id = (int) get_option('page_for_posts')): ?>
+        <a href="<?php echo esc_url(get_permalink($blog_id)); ?>">浏览全部面试案例 →</a>
+    <?php endif; ?>
 </div>

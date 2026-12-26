@@ -344,7 +344,7 @@ function pk_init_register_assets()
     // Cache-busting for custom assets: bump this suffix when you update custom CSS/JS.
     // (User-requested: do NOT use filemtime())
     // Bump this suffix to bust caches when you update custom CSS/JS.
-    $pk_custom_assets_ver = PUOCK_CUR_VER_STR . '.34';
+    $pk_custom_assets_ver = PUOCK_CUR_VER_STR . '.37';
     // Small, safe UI overrides (modern typography + cards/buttons)
     wp_enqueue_style('puock-beautify', $pk_theme_uri . '/assets/css/beautify.css', ['puock'], $pk_custom_assets_ver);
     // Add a bit of color (optional)
@@ -352,10 +352,22 @@ function pk_init_register_assets()
         wp_enqueue_style('puock-colorful', $pk_theme_uri . '/assets/css/colorful.css', ['puock-beautify'], $pk_custom_assets_ver);
     }
 
-    if (is_home() && !is_front_page()) {
+    if (is_home() || is_archive() || is_search()) {
         wp_enqueue_style('show-blog', $pk_theme_uri . '/assets/css/show-blog.css', ['puock-beautify'], $pk_custom_assets_ver);
+        if (wp_get_environment_type() === 'local' && ((is_home() && !is_front_page()) || is_category(['oa', 'vo', 'guide']))) {
+            wp_enqueue_style('show-blog-preview', $pk_theme_uri . '/assets/css/show-blog-preview.css', ['show-blog'], $pk_custom_assets_ver);
+            wp_enqueue_script('show-blog-preview', $pk_theme_uri . '/assets/js/show-blog-preview.js', [], $pk_custom_assets_ver, true);
+        }
     }
     $layout = function_exists('interviewshow_service_layout') ? interviewshow_service_layout() : '';
+    $contact = is_page() && !is_front_page() && !post_password_required() &&
+        untrailingslashit(get_permalink(get_queried_object_id())) === untrailingslashit(home_url('/contactus/'));
+    if ($contact || $layout) {
+        wp_enqueue_script('interviewshow-contact', $pk_theme_uri . '/assets/js/show-contact.js', [], $pk_custom_assets_ver, true);
+    }
+    if ($contact) {
+        wp_enqueue_style('interviewshow-contact', $pk_theme_uri . '/assets/css/show-contact.css', ['puock-beautify'], $pk_custom_assets_ver);
+    }
     if ($layout) {
         $style = $layout === 'b' ? 'show-workbook' : 'show-coaching';
         wp_enqueue_style('show-services', $pk_theme_uri . '/assets/css/show-services.css', ['puock-beautify'], $pk_custom_assets_ver);

@@ -178,9 +178,6 @@ echo current_theme_supports('custom-background') ? ' custom-background' : ''; ?>
                     <button type="button" class="mobile-menu-s" aria-label="打开菜单" aria-controls="mobile-menu" aria-expanded="false">
                         <?php pk_svg_icon('bars', 'pk-icon t-md') ?>
                     </button>
-                    <button type="button" class="search-modal-btn" aria-label="搜索" aria-controls="search" aria-expanded="false">
-                        <?php pk_svg_icon('search', 'pk-icon t-md') ?>
-                    </button>
                 </div>
             </div>
         </div>

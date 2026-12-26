@@ -18,6 +18,10 @@ register_activation_hook( __FILE__, __NAMESPACE__ . '\\purge_contact' );
 register_deactivation_hook( __FILE__, __NAMESPACE__ . '\\purge_contact' );
 
 function load_contact() {
+	// The redesigned theme owns this page. Keep the pilot for earlier releases.
+	if ( wp_style_is( 'interviewshow-contact', 'enqueued' ) ) {
+		return;
+	}
 	if ( 'interviewshow' !== get_template() || ! is_page() || is_front_page() || is_preview()
 		|| is_feed() || is_embed() || is_admin() || wp_is_json_request() || is_customize_preview()
 		|| ! in_array( $_SERVER['REQUEST_METHOD'] ?? '', array( 'GET', 'HEAD' ), true ) ) {

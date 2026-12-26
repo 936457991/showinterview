@@ -77,16 +77,28 @@ $wechat = interviewshow_contact_wechat();
                             <svg aria-hidden="true" viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m4.5 7.5 5.5 5.5 5.5-5.5"/></svg>
                         </summary>
                         <div class="svcCopy">
-                            <?php if ($i === 0) echo $source['subtitles'][0]; ?>
-                            <p><?php echo esc_html($item['body']); ?></p>
+                            <div class="svcDescription">
+                                <?php if ($i === 0): ?>
+                                    <?php echo $source['subtitles'][0]; ?>
+                                <?php elseif (!$workbook): ?>
+                                    <span class="svcName"><?php echo esc_html($item['name']); ?></span>
+                                <?php endif; ?>
+                                <p><?php echo esc_html($item['body']); ?></p>
+                            </div>
                             <?php if (isset($item['terms'])): ?>
-                                <?php echo $source['subtitles'][$i + 1]; ?>
-                                <p><?php echo esc_html($item['terms']); ?></p>
-                                <a class="how" href="<?php echo esc_url($source['links'][$i + 1]); ?>" target="_blank" rel="noopener">查看服务说明 ↗</a>
+                                <div class="svcTerms">
+                                    <?php echo $source['subtitles'][$i + 1]; ?>
+                                    <p><?php echo esc_html($item['terms']); ?></p>
+                                </div>
                             <?php endif; ?>
-                            <?php if (!$workbook): ?>
-                                <a class="service-ask" href="<?php echo esc_url($contact_url); ?>" data-consult="<?php echo esc_attr($item['name']); ?>">咨询这项服务 ↗</a>
-                            <?php endif; ?>
+                            <div class="svcActions">
+                                <?php if (isset($item['terms'])): ?>
+                                    <a class="how" href="<?php echo esc_url($source['links'][$i + 1]); ?>" target="_blank" rel="noopener">查看服务说明 ↗</a>
+                                <?php endif; ?>
+                                <?php if (!$workbook): ?>
+                                    <a class="service-ask" href="<?php echo esc_url($contact_url); ?>" data-consult="<?php echo esc_attr($item['name']); ?>">咨询这项服务 ↗</a>
+                                <?php endif; ?>
+                            </div>
                         </div>
                     </details>
                     <?php if ($workbook): ?></div><?php endif; ?>
@@ -121,8 +133,7 @@ $wechat = interviewshow_contact_wechat();
     <p id="svcSubject"></p>
     <p>请告诉我们你的目标岗位、面试轮次和时间，以及最想练习的问题。</p>
     <?php if ($wechat): ?>
-        <div class="svcWx"><strong>微信　<span><?php echo esc_html($wechat); ?></span></strong><button type="button" id="svcCopy">复制微信号</button></div>
-        <p id="svcTip" role="status"></p>
+        <div class="svcWx"><strong>微信　<span><?php echo esc_html($wechat); ?></span></strong><button type="button" id="svcCopy" aria-live="polite">复制微信号</button></div>
     <?php endif; ?>
     <a href="<?php echo esc_url($contact_url); ?>">更多联系方式 →</a>
 </dialog>

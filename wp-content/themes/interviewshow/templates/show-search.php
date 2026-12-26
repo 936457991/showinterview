@@ -1,0 +1,9 @@
+<form class="show-search" role="search" method="get" action="<?php echo esc_url(home_url('/')); ?>">
+    <input type="search" name="s" value="<?php the_search_query(); ?>" aria-label="搜索公司、岗位或关键词"
+           placeholder="搜索公司、岗位或关键词" enterkeyhint="search" required pattern=".*\S.*">
+    <button type="submit" aria-label="搜索">
+        <svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+            <circle cx="10.5" cy="10.5" r="7.5"/><path d="m16 16 5 5"/>
+        </svg>
+    </button>
+</form>

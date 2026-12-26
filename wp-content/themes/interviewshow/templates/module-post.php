@@ -4,8 +4,7 @@
         <?php $pk_fixed_excerpt = pk_get_fixed_excerpt(get_the_ID()); ?>
         <div class="thumbnail">
             <a class="t-sm  ww" <?php pk_link_target() ?> href="<?php the_permalink() ?>">
-                <img title="<?php the_title() ?>"
-                     alt="<?php the_title() ?>" <?php echo pk_get_lazy_img_info(get_post_images(), '', 280, 160) ?> />
+                <?php get_template_part('templates/post', 'cover'); ?>
             </a>
         </div>
         <div class="post-info">
@@ -41,8 +40,7 @@
         <div class="p-block post-item-block">
             <div class="thumbnail">
                 <a class="t-sm ww" <?php pk_link_target() ?> href="<?php the_permalink() ?>">
-                    <img title="<?php the_title() ?>"
-                         alt="<?php the_title() ?>" <?php echo pk_get_lazy_img_info(get_post_images(), '', 200, 150) ?> />
+                    <?php get_template_part('templates/post', 'cover'); ?>
                 </a>
             </div>
             <div class="post-info">
