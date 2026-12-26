@@ -34,10 +34,11 @@ if ($cover_id && wp_get_attachment_metadata($cover_id)) {
     }
 }
 
-// The local preview serves prebuilt WebP variants. Without a matching media
-// attachment or an image transformer, keep the original URL intact.
+// Two old editor images have no usable attachment. Use the bundled sizes
+// only after trying WordPress, and keep other production URLs intact.
 $source = get_post_images();
-if (wp_get_environment_type() !== 'local') {
+$legacy = array_search($source, INTERVIEWSHOW_LEGACY_COVERS, true);
+if ($legacy === false && wp_get_environment_type() !== 'local') {
     ?>
     <img title="<?php echo esc_attr($title); ?>" alt="<?php echo esc_attr($title); ?>"
          src="<?php echo esc_url($source); ?>" loading="<?php echo $loading; ?>" decoding="async" data-no-lazy="1">
@@ -46,7 +47,9 @@ if (wp_get_environment_type() !== 'local') {
 }
 $variants = [];
 foreach ([160, 300, 600] as $width) {
-    $variants[$width] = add_query_arg('tr', "w-{$width},f-webp", $source);
+    $variants[$width] = $legacy !== false
+        ? get_theme_file_uri("assets/img/{$legacy}-{$width}.webp")
+        : add_query_arg('tr', "w-{$width},f-webp", $source);
 }
 ?>
 <img title="<?php echo esc_attr($title); ?>" alt="<?php echo esc_attr($title); ?>"

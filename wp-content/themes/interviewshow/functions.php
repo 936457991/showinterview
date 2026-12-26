@@ -321,6 +321,25 @@ function get_post_images($_post = null)
     return $res;
 }
 
+// Match the old URLs only, so replacing the image in the editor wins automatically.
+const INTERVIEWSHOW_LEGACY_COVERS = [
+    'apple-swe-intern' => 'https://interviewshow.com/wp-content/uploads/2026/11/Apple-SWE-Intern-1024x633.png',
+    'jane-street-oa' => 'https://interview-aid.com/wp-content/uploads/2026/07/image-8-1024x576.png',
+];
+
+// The missing Apple thumbnail is also the article's lead image.
+add_filter('wp_content_img_tag', static function ($image) {
+    $missing = INTERVIEWSHOW_LEGACY_COVERS['apple-swe-intern'];
+    if (!is_singular('post') || !str_contains($image, $missing)) {
+        return $image;
+    }
+    $tag = new WP_HTML_Tag_Processor($image);
+    if ($tag->next_tag('img') && $tag->get_attribute('src') === $missing) {
+        $tag->set_attribute('src', get_theme_file_uri('assets/img/apple-swe-intern-600.webp'));
+    }
+    return $tag->get_updated_html();
+});
+
 //分页功能
 if (!function_exists('pk_paging')) {
     function pk_paging($pnum = 2)
