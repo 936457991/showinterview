@@ -20,6 +20,31 @@ function is_interview_show() {
 	return 'interviewshow' === get_template();
 }
 
+// Upload-only deployments can leave retired MU files beside this plugin.
+// Detach only callbacks defined in those files, before WordPress runs them.
+add_action( 'muplugins_loaded', static function () {
+	global $wp_filter;
+	$legacy = array();
+	foreach ( get_included_files() as $file ) {
+		if ( str_starts_with( $file, __DIR__ . '/csvoprep-' ) && dirname( $file ) === __DIR__ ) {
+			$legacy[ $file ] = true;
+		}
+	}
+	if ( ! $legacy || ! is_interview_show() ) {
+		return;
+	}
+	foreach ( $wp_filter as $tag => $hook ) {
+		foreach ( $hook->callbacks as $priority => $callbacks ) {
+			foreach ( $callbacks as $entry ) {
+				$callback = $entry['function'];
+				if ( $callback instanceof \Closure && isset( $legacy[ ( new \ReflectionFunction( $callback ) )->getFileName() ] ) ) {
+					remove_filter( $tag, $callback, $priority );
+				}
+			}
+		}
+	}
+}, 0 );
+
 function show_destination( $path ) {
 	$slug = untrailingslashit( $path );
 	return isset( SHOW_ROUTES[ $slug ] ) ? home_url( '/' . SHOW_ROUTES[ $slug ] . '/' ) : '';
