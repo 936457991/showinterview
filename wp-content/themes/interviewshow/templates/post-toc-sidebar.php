@@ -10,7 +10,9 @@
         <div class="toc-wrapper p-block" id="toc-section">
             <div class="toc-header">
                 <h5 class="toc-title">
-                    <?php pk_svg_icon('list', 'pk-icon mr-2') ?>
+                    <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+                        <path d="M3 5h1m4 0h13M3 12h1m4 0h13M3 19h1m4 0h13"/>
+                    </svg>
                     <span><?php _e('目录', PUOCK) ?></span>
                 </h5>
             </div>

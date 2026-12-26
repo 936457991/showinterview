@@ -11,7 +11,6 @@ const TYPE_INFO = "info"
 class Puock {
 
     data = {
-        tag: 'puock',
         params: {
             home: null,
             use_post_menu: false,
@@ -23,7 +22,6 @@ class Puock {
             main_lazy_img: false,
             link_blank_open: false,
             async_view_id: null,
-            mode_switch: false,
             async_view_generate_time: null,
             off_img_viewer:false,
             off_code_highlighting:false
@@ -57,9 +55,6 @@ class Puock {
                 this.gotoArea(toArea)
             }
         });
-        $(document).on("click", ".colorMode", () => {
-            this.modeChange(null, true);
-        });
         $(document).on("click", ".captcha", (e) => {
             this.loadCommentCaptchaImage($(this.ct(e)))
         });
@@ -70,9 +65,7 @@ class Puock {
         this.sidebarMenuEventInit()
         this.searchInit()
         this.eventShareStart()
-        this.modeInit();
         this.registerMobileMenu()
-        this.registerModeChangeEvent()
         this.eventSmiley()
         this.eventSendPostLike()
         this.eventPostMainBoxResize()
@@ -222,13 +215,15 @@ class Puock {
     }
 
     searchInit() {
+        let trigger;
         const toggle = () => {
             const search = $("#search");
             const backdrop = $("#search-backdrop");
             const open = search.attr("data-open") === "true";
-            let tag = open ? 'Out' : 'In';
+            $("#header .search-modal-btn").attr("aria-expanded", String(!open));
             
             if (open) {
+                trigger?.focus();
                 // 关闭：添加淡出动画
                 search.attr("class", "animated fadeOutLeft");
                 backdrop.attr("class", "modal-backdrop animated fadeOut");
@@ -241,6 +236,7 @@ class Puock {
                 });
             } else {
                 // 打开：移除隐藏并添加淡入动画
+                trigger = document.activeElement;
                 search.removeClass("d-none").attr("class", "animated fadeInLeft");
                 backdrop.removeClass("d-none").attr("class", "modal-backdrop animated fadeIn");
                 search.find("input").focus();
@@ -254,6 +250,9 @@ class Puock {
         $(document).on("click", "#search-backdrop", () => {
             toggle();
         })
+        $(document).on("keydown", event => {
+            if (event.key === "Escape" && $("#search").attr("data-open") === "true") toggle();
+        });
         $(document).on("submit", ".global-search-form", (e) => {
             e.preventDefault();
             const el = $(this.ct(e));
@@ -435,7 +434,6 @@ class Puock {
 
     pageChangeInit() {
         this.initReadProgress()
-        this.modeInit();
         this.katexParse();
         this.initCodeHighlight();
         this.pageLinkBlankOpenInit()
@@ -702,97 +700,6 @@ class Puock {
         }
     }
 
-    modeInit() {
-        this.modeChange();
-    }
-
-    modeChange(toLight = null, isSwitch = false) {
-        const body = $("body");
-        if (typeof (toLight) === "string") {
-            toLight = toLight === 'true';
-        }
-        // 获取当前模式，如果没有Cookie则根据body class判断当前状态
-        let mode = Cookies.get('mode');
-        if (!mode) {
-            // 首次加载，根据body class判断初始状态
-            if (body.hasClass(this.data.tag + "-light")) {
-                mode = 'light';
-            } else if (body.hasClass(this.data.tag + "-dark")) {
-                mode = 'dark';
-            } else {
-                mode = 'auto';
-            }
-        }
-        if (toLight === null) {
-            if(mode==='light'){
-                toLight = true;
-            }else if(mode==='dark'){
-                toLight = false;
-            }else{
-                toLight = !window.matchMedia('(prefers-color-scheme:dark)').matches
-            }
-        }
-        if (isSwitch) {
-            if(mode==='light'){
-                mode = 'dark'
-                toLight = false;
-            }else if(mode==='dark'){
-                mode = 'auto'
-                toLight = !window.matchMedia('(prefers-color-scheme:dark)').matches;
-            }else{
-                mode = 'light'
-                toLight = true;
-            }
-            console.log(mode, toLight)
-        }
-        let dn = 'd-none';
-        if (toLight) {
-            $("#logo-light").removeClass(dn);
-            $("#logo-dark").addClass(dn);
-        } else {
-            $("#logo-dark").removeClass(dn);
-            $("#logo-light").addClass(dn);
-        }
-        $(".colorMode").each((_, e) => {
-            const el = $(e);
-            let target;
-            if (el.prop("localName") === 'i') {
-                target = el;
-            } else {
-                target = $(el).find("i");
-            }
-            if (target) {
-                target.removeClass("fa-sun").removeClass("fa-moon").removeClass('fa-circle-half-stroke')
-                    .addClass(mode==='auto' ? 'fa-circle-half-stroke' : (mode==='light' ? "fa-sun" : "fa-moon"));
-            }
-        })
-        body.removeClass(this.data.tag + "-auto")
-        body.removeClass(toLight ? this.data.tag + "-dark" : this.data.tag + "-light");
-        body.addClass(toLight ? this.data.tag + "-light" : this.data.tag + "-dark");
-        // this.localstorageToggle('light', toLight)
-        Cookies.set('mode', mode)
-    }
-
-    modeChangeListener() {
-        if(Cookies.get('mode')==='auto'){
-            this.modeChange(!window.matchMedia('(prefers-color-scheme:dark)').matches);
-        }
-    }
-
-    registerModeChangeEvent() {
-        if (this.data.params.mode_switch) {
-            try {
-                window.matchMedia('(prefers-color-scheme:dark)').addEventListener('change', () => {
-                    this.modeChangeListener()
-                });
-            } catch (ex) {
-                window.matchMedia('(prefers-color-scheme:dark)').addListener(() => {
-                    this.modeChangeListener()
-                });
-            }
-        }
-    }
-
     infoToastShow(text, title = '提示') {
         const infoToast = $('#infoToast');
         $("#infoToastTitle").html(title);
@@ -807,8 +714,10 @@ class Puock {
             }
             const menu = $("#mobile-menu");
             const backdrop = $("#mobile-menu-backdrop");
+            $(".mobile-menu-s").attr("aria-expanded", String(s !== "Out"));
             
             if (s === 'Out') {
+                $(".mobile-menu-s").focus();
                 // 关闭：添加淡出动画
                 menu.attr("class", "animated fadeOutLeft");
                 backdrop.attr("class", "modal-backdrop animated fadeOut");
@@ -823,12 +732,16 @@ class Puock {
                 // 打开：移除隐藏并添加淡入动画
                 menu.removeClass("d-none").attr("class", "animated fadeInLeft");
                 backdrop.removeClass("d-none").attr("class", "modal-backdrop animated fadeIn");
+                menu.find(".mobile-menu-close").focus();
             }
         }
         $(document).on("click", "#mobile-menu-backdrop", fn);
         $(document).on("click", ".mobile-menu-close", fn);
         $(document).on("click", ".mobile-menu-s", () => {
             fn('In');
+        });
+        $(document).on("keydown", event => {
+            if (event.key === "Escape" && $(".mobile-menu-s").attr("aria-expanded") === "true") fn("Out");
         });
     }
 

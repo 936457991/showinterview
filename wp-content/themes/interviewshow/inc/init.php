@@ -1,5 +1,9 @@
 <?php
 
+if (is_readable(__DIR__ . '/show-services.php')) {
+    require_once __DIR__ . '/show-services.php';
+}
+
 add_action('after_setup_theme', 'deel_setup');
 function deel_setup()
 {
@@ -340,7 +344,7 @@ function pk_init_register_assets()
     // Cache-busting for custom assets: bump this suffix when you update custom CSS/JS.
     // (User-requested: do NOT use filemtime())
     // Bump this suffix to bust caches when you update custom CSS/JS.
-    $pk_custom_assets_ver = PUOCK_CUR_VER_STR . '.28';
+    $pk_custom_assets_ver = PUOCK_CUR_VER_STR . '.34';
     // Small, safe UI overrides (modern typography + cards/buttons)
     wp_enqueue_style('puock-beautify', $pk_theme_uri . '/assets/css/beautify.css', ['puock'], $pk_custom_assets_ver);
     // Add a bit of color (optional)
@@ -348,7 +352,17 @@ function pk_init_register_assets()
         wp_enqueue_style('puock-colorful', $pk_theme_uri . '/assets/css/colorful.css', ['puock-beautify'], $pk_custom_assets_ver);
     }
 
-    // JS (kept as-is)
+    if (is_home() && !is_front_page()) {
+        wp_enqueue_style('show-blog', $pk_theme_uri . '/assets/css/show-blog.css', ['puock-beautify'], $pk_custom_assets_ver);
+    }
+    $layout = function_exists('interviewshow_service_layout') ? interviewshow_service_layout() : '';
+    if ($layout) {
+        $style = $layout === 'b' ? 'show-workbook' : 'show-coaching';
+        wp_enqueue_style('show-services', $pk_theme_uri . '/assets/css/show-services.css', ['puock-beautify'], $pk_custom_assets_ver);
+        wp_enqueue_style($style, $pk_theme_uri . '/assets/css/' . $style . '.css', ['show-services'], $pk_custom_assets_ver);
+        wp_enqueue_script('show-services', $pk_theme_uri . '/assets/js/show-services.js', [], $pk_custom_assets_ver, true);
+    }
+
     wp_enqueue_script('puock-libs', pk_get_static_url() . '/assets/dist/js/libs.min.js', [], PUOCK_CUR_VER_STR, true);
     wp_enqueue_script('puock-layer', pk_get_static_url() . '/assets/libs/layer/layer.js', [], PUOCK_CUR_VER_STR, true);
     wp_enqueue_script('puock-spark-md5', pk_get_static_url() . '/assets/libs/spark-md5.min.js', [], PUOCK_CUR_VER_STR, true);
@@ -359,9 +373,8 @@ function pk_init_register_assets()
     if (pk_get_option('vd_type') === 'gt') {
         wp_enqueue_script('puock-gt4', pk_get_static_url() . '/assets/libs/gt4.js', [], PUOCK_CUR_VER_STR, true);
     }
-    wp_enqueue_script('puock', pk_get_static_url() . '/assets/dist/js/puock.min.js', array('puock-libs'), PUOCK_CUR_VER_STR, true);
-    // Fireworks effect (optional, lightweight; respects prefers-reduced-motion in JS)
-    if (pk_is_checked('style_fireworks', true)) {
+    wp_enqueue_script('puock', pk_get_static_url() . '/assets/dist/js/puock.min.js', array('puock-libs'), $pk_custom_assets_ver, true);
+    if (pk_is_checked('style_fireworks', false)) {
         wp_enqueue_script('puock-fireworks', $pk_theme_uri . '/assets/js/fireworks.js', [], $pk_custom_assets_ver, true);
     }
 
@@ -383,13 +396,6 @@ function pk_init_register_assets()
     // 加载头部样式
     wp_add_inline_style('puock', pk_head_style_var());
 
-    // 右侧导航栏宽度（桌面端，CSS 变量，可在后台“全局设置”调整）
-    $nav_right_width = intval(pk_get_option('nav_right_width', 180));
-    // Clamp to a safe range to avoid overly wide sidebar.
-    if ($nav_right_width < 180) $nav_right_width = 180;
-    if ($nav_right_width > 220) $nav_right_width = 220;
-    wp_add_inline_style('puock', ':root{--pk-nav-w:' . $nav_right_width . 'px;}');
-
     // 全宽布局（移除侧边栏后的兜底样式）
     wp_add_inline_style('puock', '
         /* Full-width layout (sidebar removed) */
@@ -408,217 +414,6 @@ function pk_init_register_assets()
         #rb-float-actions .p-block .pk-icon{
             width: 1.15em;
             height: 1.15em;
-        }
-    ');
-
-    // 右侧导航（桌面端）：把顶部导航变为右侧固定竖向导航
-    wp_add_inline_style('puock', '
-        /* Right-side vertical navigation (desktop) */
-        @media (min-width: 992px){
-            /* reserve space for right nav */
-            body{padding-right: var(--pk-nav-w);}
-
-            /* keep floating actions visible (move left of right sidebar nav) */
-            #rb-float-actions{right: calc(var(--pk-nav-w) + 10px); z-index:3001;}
-
-            /* hide header quick icons (use floating actions instead) */
-            #header .mobile-menus,
-            #header .search-modal-btn,
-            #header .colorMode{display:none!important;}
-
-            /* header -> fixed right sidebar */
-            #header-box{display:none!important;}
-            #header{
-                position:fixed;
-                top:0;
-                right:0;
-                width:var(--pk-nav-w);
-                height:100vh;
-                z-index:1030;
-                background:var(--pk-bg-box);
-                border-left:1px solid var(--pk-c-border);
-                /* allow flyout submenu to the left while keeping vertical scroll */
-                overflow-y:auto;
-                overflow-x:visible;
-            }
-
-            #header > .navbar{
-                height:100%;
-                background:transparent!important;
-                box-shadow:none!important;
-                /* override theme global `.navbar { position: fixed; width: 100%; }` */
-                position:static!important;
-                width:100%!important;
-            }
-
-            #header .navbar > .container{
-                height:100%;
-                display:flex;
-                flex-direction:column;
-                align-items:center;
-                justify-content:flex-start;
-                gap:14px;
-                padding-top:16px;
-                padding-bottom:16px;
-                width:100%!important;
-                max-width:none!important;
-                margin:0!important;
-                padding-left:12px!important;
-                padding-right:12px!important;
-            }
-
-            /* logo */
-            #header #logo{margin-right:0;}
-            #header .txt-logo{display:inline-block;}
-
-            /* menu vertical */
-            #header .puock-links{display:block!important;}
-            #header #menus{width:100%;}
-            #header #menus ul{
-                display:flex;
-                flex-direction:column;
-                align-items:center;
-                gap:6px;
-            }
-            #header #menus li{flex-shrink:0;}
-            #header #menus a{
-                display:block;
-                padding:10px 12px;
-                border-radius:8px;
-            }
-            /* center nav items horizontally */
-            #header #menus ul > li > a{
-                justify-content:center;
-            }
-            #header #menus a:hover{
-                background:var(--pk-bg-box-content);
-            }
-
-            /* dropdown/sub-menu: fly out to the LEFT (do not push nav items down) */
-            #header #menus{height:auto!important;}
-            #header #menus > ul > li:after{display:none!important;}
-            #header #menus ul > li{
-                height:auto!important;
-                line-height:normal!important;
-                display:block!important;
-                position:relative;
-            }
-            #header #menus ul > li > a{
-                width:100%;
-                display:flex;
-                align-items:center;
-                justify-content:space-between;
-                gap:10px;
-            }
-            #header #menus .menu-sub-icon{transform:rotate(-90deg);}
-            #header #menus ul > li:hover .menu-sub-icon,
-            #header #menus ul > li.menu-current .menu-sub-icon{transform:rotate(0deg);}
-
-            /* add caret for items that have children */
-            #header #menus li.menu-item-has-children > a:after,
-            #header #menus li.page_item_has_children > a:after{
-                content:"›";
-                opacity:.7;
-                font-size:18px;
-                line-height:1;
-                transform:rotate(180deg);
-            }
-            #header #menus .sub-menu{
-                display:none;
-                position:absolute!important;
-                top:0!important;
-                right:100%!important;
-                left:auto!important;
-                width:min(260px, calc(100vw - var(--pk-nav-w) - 40px))!important;
-                max-width:min(260px, calc(100vw - var(--pk-nav-w) - 40px))!important;
-                max-height:70vh;
-                overflow-y:auto;
-                overflow-x:hidden;
-                padding:10px!important;
-                border-radius:12px!important;
-                box-shadow:0 10px 28px rgba(0,0,0,.12)!important;
-                background:var(--pk-bg-box)!important;
-                z-index:4000;
-            }
-            /* hover bridge: keep submenu open when moving mouse across the edge */
-            #header #menus .sub-menu:before{
-                content:"";
-                position:absolute;
-                top:0;
-                right:-16px;
-                width:16px;
-                height:100%;
-                background:transparent;
-            }
-            #header #menus li:hover > .sub-menu,
-            #header #menus li:focus-within > .sub-menu,
-            #header #menus li > .sub-menu:hover{display:block;}
-            #header #menus ul > li > a:focus{outline:none;}
-            #header #menus .sub-menu li{
-                display:block!important;
-                text-align:left!important;
-                margin:0!important;
-                height:auto!important;
-                line-height:normal!important;
-                border-radius:10px;
-            }
-            #header #menus .sub-menu li a{
-                width:100%;
-                display:flex;
-                align-items:center;
-                justify-content:flex-start;
-                gap:10px;
-                padding:10px 12px;
-                border-radius:10px;
-                /* prevent color flashing due to global transitions */
-                transition:none!important;
-            }
-            #header #menus .sub-menu li > span{
-                width:100%;
-                display:flex;
-                align-items:center;
-                justify-content:flex-start;
-                gap:10px;
-                padding:10px 12px;
-                border-radius:10px;
-                transition:none!important;
-            }
-            #header #menus .sub-menu li:hover,
-            #header #menus .sub-menu li.menu-current{
-                background-color: var(--pk-c-primary);
-            }
-            #header #menus .sub-menu li:hover a,
-            #header #menus .sub-menu li.menu-current a{
-                color: var(--pk-c-light) !important;
-            }
-            #header #menus .sub-menu li:hover > span,
-            #header #menus .sub-menu li.menu-current > span{
-                color: var(--pk-c-light) !important;
-            }
-
-            /* current menu item should stay readable on light background */
-            #header #menus .sub-menu li.current-menu-item,
-            #header #menus .sub-menu li.current_page_item{
-                /* stable selection background (dark-mode friendly) */
-                background: rgba(0,0,0,.03);
-            }
-            #header #menus .sub-menu li.current-menu-item a,
-            #header #menus .sub-menu li.current_page_item a{
-                color: var(--pk-c-primary) !important;
-            }
-            body.puock-dark #header #menus .sub-menu li.current-menu-item,
-            body.puock-dark #header #menus .sub-menu li.current_page_item{
-                background: rgba(255,255,255,.06);
-            }
-            /* hover should still win */
-            #header #menus .sub-menu li.current-menu-item:hover,
-            #header #menus .sub-menu li.current_page_item:hover{
-                background-color: var(--pk-c-primary);
-            }
-            #header #menus .sub-menu li.current-menu-item:hover a,
-            #header #menus .sub-menu li.current_page_item:hover a{
-                color: var(--pk-c-light) !important;
-            }
         }
     ');
 

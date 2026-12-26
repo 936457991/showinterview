@@ -23,7 +23,7 @@ $headMetas = [
     'main_lazy_img' => pk_is_checked('basic_img_lazy_z'),
     'link_blank_open' => pk_is_checked('link_blank_content'),
     'async_view_id' => pk_metas_get_async_view_id(),
-    'mode_switch' => pk_is_checked('theme_mode_s'),
+    'mode_switch' => false,
     // 图片灯箱预览：仅对正文区域生效（非正文页默认关闭，避免加载/初始化无意义）
     'off_img_viewer' => pk_is_checked('off_img_viewer') || !is_singular(),
     // 代码高亮：若页面没有代码块，则自动关闭（减少 JS 扫描 + 可配合按需加载 Prism CSS）

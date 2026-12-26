@@ -1,0 +1,176 @@
+/* Only enqueued for the public contact permalink, after the parent theme.
+   Keep the same palette even if Puock swaps body classes on an OS change. */
+html:root { color-scheme: only light; background: #fcfaf4; }
+html body[class] {
+    --pk-bg-body: #fcfaf4;
+    --pk-bg-box: #fcfaf4;
+    --pk-bg-box-content: #f4f0e7;
+    --pk-c-input-bg: #fffdf9;
+    --pk-c-font: #1d1d1b;
+    --pk-c-sub: #68645c;
+    --pk-c-border: #dad6cc;
+    --pk-c-primary: #b63912;
+    --is-text: var(--pk-c-font);
+    --is-muted: var(--pk-c-sub);
+    --is-surface: var(--pk-bg-body);
+    --is-border: var(--pk-c-border);
+    --contact-width: min(1184px, 100% - 2 * clamp(18px, 5vw, 68px));
+    color-scheme: only light;
+    color: var(--pk-c-font);
+    background: var(--pk-bg-body) !important;
+    padding-right: 0 !important;
+    font: 16px/1.75 -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+    -webkit-font-smoothing: antialiased;
+}
+body :is(a, button, input):focus-visible { outline: 2px solid #ae370f; outline-offset: 4px; }
+
+/* Reuse the menu items and the theme's menu/search event handlers. */
+.pk-fireworks-canvas, #header-box, #header .colorMode, #header .mobile-menus .colorMode,
+#header #menus li:has(> .colorMode), #rb-float-actions > :is(.search-modal-btn, .colorMode),
+#header::before, #logo .tech-logo::before, #logo .tech-logo::after,
+#header #menus > ul > li::after, #post-title::after { display: none !important; }
+html body[class] #header {
+    position: sticky !important; inset: 0 auto auto !important;
+    width: 100% !important; height: auto !important; z-index: 1030 !important;
+    border: 0 !important; border-bottom: 1px solid var(--pk-c-border) !important;
+    overflow: visible !important; background: var(--pk-bg-body) !important; box-shadow: none;
+}
+html body.admin-bar #header { top: var(--wp-admin--admin-bar--height, 32px) !important; }
+html body #header > .navbar {
+    position: static !important; height: 76px !important; padding: 0;
+    background: transparent !important; box-shadow: none !important;
+}
+html #header .navbar > .container, #page.container-fluid, #footer.footer-aid > .container {
+    width: var(--contact-width) !important; max-width: none; padding: 0 !important;
+    margin-inline: auto !important;
+}
+html #header .navbar > .container {
+    display: flex; height: 100%; flex-direction: row; justify-content: space-between; gap: 0;
+}
+html #header #logo.navbar-brand {
+    display: inline-flex; align-items: center; gap: 10px; padding: 0; margin: 0 !important;
+    width: auto !important; max-width: none; background: none;
+}
+#header #logo:not(:has(img, svg))::before {
+    content: ""; width: 37px; height: 37px;
+    background: center / contain no-repeat url("mark.svg");
+}
+#header #logo .tech-logo, #header #logo .tech-logo span {
+    display: inline; padding: 0; white-space: nowrap; color: var(--pk-c-font);
+    -webkit-text-fill-color: currentColor; background: none; text-shadow: none;
+    font: 800 23px/1.2 -apple-system, "Segoe UI", sans-serif; letter-spacing: -.9px;
+}
+#header .puock-links { flex: 1; }
+#header #menus > ul { display: flex; flex-direction: row; align-items: center; gap: clamp(22px, 3vw, 44px) !important; }
+#header #menus > ul > li { width: auto; }
+#header #menus > ul > li:first-child, #header #menus > ul > li:has(> .search-modal-btn) { margin-left: auto; }
+#header #menus > ul > li > a {
+    display: flex; align-items: center; padding: 0 !important; height: 76px; width: auto; min-width: 0; border: 0;
+    color: #45433f !important; font-size: 16px; font-weight: 550; border-radius: 0;
+}
+#header #menus > ul > li > a:hover { color: var(--pk-c-primary) !important; background: none !important; }
+#header #menus > ul > li > a.search-modal-btn { display: flex !important; justify-content: center; width: 44px !important; font-size: 19px; }
+#header #menus > ul > li:has(> a[href$="/contactus/"]) { order: 2; margin: 0; }
+html body[class] #header #menus > ul > li > a[href$="/contactus/"] {
+    height: 42px; padding-inline: 21px !important; border-radius: 24px; box-shadow: none;
+    background: var(--pk-c-font) !important; color: var(--pk-bg-body) !important; font-size: 15px;
+}
+html body[class] #header #menus > ul > li > a[href$="/contactus/"]:hover { background: #ff632e !important; color: #171613 !important; }
+#header .mobile-menu-s { order: 2; }
+#header .mobile-menus button { color: var(--pk-c-font); }
+#mobile-menu .menus .p-block, #search #search-main { background: var(--pk-bg-body); color: var(--pk-c-font); }
+#mobile-menu .menus nav a { display: inline-block; padding: 9px; font-weight: 600; color: var(--pk-c-font); }
+#search #search-main { width: min(92%, 700px); padding: 18px; }
+#search .search-input { min-width: 0; }
+#search .search-layout .search-start { top: 0; width: auto; }
+#search .search-start button { background: var(--pk-c-font); border-color: transparent; color: var(--pk-bg-body); }
+#search .search-close-btn button { background: var(--pk-bg-body); border-color: var(--pk-c-border); color: var(--pk-c-font); }
+#header #menus > ul > li > a:focus-visible { outline: 2px solid var(--pk-c-primary); outline-offset: -3px; }
+#rb-float-actions { right: 10px !important; }
+
+/* Reorder visually without moving the H1, editor blocks, or sidebar in the document. */
+#page.container-fluid { margin-top: 28px !important; margin-bottom: 72px; min-height: calc(100svh - 280px); }
+#page #breadcrumb, #page #breadcrumb .breadcrumb { margin: 0; padding: 0; background: none; }
+#page #breadcrumb :is(li, a) { color: var(--pk-c-sub); font-size: 14px; }
+#page #page-empty > .row { display: grid; grid-template-columns: minmax(0, 1fr); gap: 64px; margin: 0; }
+#page #page-empty > .row > div { width: 100%; max-width: none; padding: 0; }
+#page #post-main { grid-row: 1; }
+#page .p-block { background: transparent !important; border: 0 !important; box-shadow: none !important; border-radius: 0 !important; }
+#page #post-main > .p-block {
+    display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 5fr);
+    column-gap: clamp(44px, 8vw, 128px); padding: clamp(36px, 6vw, 90px) 0 !important;
+    grid-template-rows: auto auto auto 1fr; align-content: start;
+}
+#page #post-main .options:not(:has(a)), #page #post-main .options::before { display: none; }
+#page #post-main .options { grid-column: 1; }
+#page #post-title {
+    margin: 0; padding: 0 !important; color: var(--pk-c-font);
+    font-size: clamp(32px, 3.6vw, 54px) !important; font-weight: 750; line-height: 1.25; letter-spacing: -.04em;
+}
+#page #post-title::before { content: ""; display: block; width: 48px; height: 5px; background: #ff632e; margin-bottom: 22px; }
+#page #post-main .entry-content { display: contents; color: #45433f !important; }
+#page #post-main .entry-content > * { grid-column: 1; min-width: 0; }
+#page #post-main .entry-content p { margin: 14px 0 0 !important; font-size: 15px; line-height: 1.85; word-break: normal; overflow-wrap: normal; text-wrap: pretty; }
+#page #post-main .entry-content p:first-child { margin-top: 24px !important; font-size: 18px; text-wrap: balance; }
+#page #post-main .entry-content p:nth-of-type(2) { margin-top: 26px !important; color: var(--pk-c-sub); }
+#page #post-main .entry-content > ul.wp-block-list {
+    grid-area: 1 / 2 / 5 / 3; align-self: start; list-style: none;
+    margin: 0; padding: 0; border-top: 2px solid var(--pk-c-font);
+}
+#page #post-main .wp-block-list li {
+    position: relative; min-width: 0; padding: 20px 0; margin: 0; line-height: 1.5;
+    background: none; border-radius: 0; border-bottom: 1px solid var(--pk-c-border);
+    font-size: 15px; color: var(--pk-c-sub); overflow-wrap: anywhere;
+}
+#page #post-main .wp-block-list li a, #page #post-main .wp-block-list li:last-child {
+    font-size: clamp(21px, 2.1vw, 29px); letter-spacing: -.035em; font-weight: 600; color: var(--pk-c-font) !important;
+}
+#page #post-main .wp-block-list li strong { font-size: 15px; letter-spacing: 0; color: var(--pk-c-sub); }
+#page #post-main .wp-block-list li:last-child strong { display: block; margin-bottom: 4px; }
+#page #post-main .wp-block-list li:last-child { display: flow-root; }
+#page #post-main .wp-block-list li a { display: block; width: fit-content; max-width: 100%; margin-top: 4px; text-decoration: none; }
+#page #post-main .wp-block-list li a::after { content: "↗" / ""; margin-left: .55em; font-size: .8em; color: var(--pk-c-primary); }
+#page #post-main .wp-block-list li a:hover { text-decoration: underline; text-underline-offset: 5px; background: none; }
+#page .is-copy-wechat {
+    float: right; min-height: 42px; margin-left: 8px; padding: 0 14px; font-weight: 550; line-height: 1.3;
+    font-family: inherit; font-size: 14px; letter-spacing: normal;
+    border: 1px solid #a6a195; border-radius: 24px; color: #302e29; background: transparent; cursor: pointer;
+}
+#page .is-copy-wechat:hover { border-color: currentColor; background: #f0ede5; }
+
+/* The theme's article information stays below the contact block. */
+#page #post-toc-sidebar { position: static !important; width: auto !important; padding: 0; }
+#page #post-toc-sidebar-placeholder, #page #toc-section, #page #toc-fallback svg,
+#page #toc-fallback .toc-title::before { display: none !important; }
+#page #post-toc-sidebar #toc-fallback {
+    display: flex !important; flex-flow: row wrap; align-items: center; gap: 24px;
+    padding: 16px 0 0; border-top: 1px solid var(--pk-c-border) !important; color: var(--pk-c-sub);
+}
+#page #toc-fallback .toc-header { min-height: 0; padding: 0 !important; border: none !important; background: transparent !important; }
+#page #toc-fallback :is(.toc-title, .info-label, .info-value) { margin: 0; font-size: 13px !important; color: var(--pk-c-sub) !important; }
+#page #toc-fallback :is(.toc-fallback-content, .info-item, .info-text) {
+    display: flex; flex-direction: row; align-items: center; gap: 10px; padding: 0; margin: 0; border: 0;
+}
+#page #toc-fallback .toc-fallback-content { gap: 28px; }
+html body[class] #footer.footer-aid { background: var(--pk-bg-body); border-top: 1px solid var(--pk-c-border); padding: 32px 0 !important; }
+#footer.footer-aid .footer-aid-inner { flex-direction: row; justify-content: space-between; min-height: 0 !important; max-width: none; padding: 0; }
+html body[class] #footer.footer-aid :is(.footer-aid-copy, .footer-aid-links) { color: var(--pk-c-sub) !important; font-size: 14px !important; line-height: 1.5; }
+#footer.footer-aid .footer-aid-links { gap: 18px; }
+
+@media (max-width: 991.98px) {
+    html body #header > .navbar { height: 60px !important; }
+    #header #logo:not(:has(img, svg))::before { width: 28px; height: 28px; }
+    #header #logo .tech-logo, #header #logo .tech-logo span { font-size: 18px; }
+    #page.container-fluid { margin-top: 18px !important; margin-bottom: 48px; min-height: calc(100svh - 258px); }
+    #page #page-empty > .row { gap: 0; }
+    #page #post-main > .p-block { padding: 32px 0 0 !important; }
+}
+@media (max-width: 767.98px) {
+    #page #post-main > .p-block { display: block; }
+    #page #post-main .entry-content p:first-child { margin-top: 14px !important; font-size: 16px; }
+    #page #post-main .entry-content > ul.wp-block-list { margin-top: 22px; }
+    #page #post-main .wp-block-list li { padding: 14px 0; }
+    #page .is-copy-wechat { margin-top: -6px; }
+    #footer.footer-aid .footer-aid-inner { flex-direction: column-reverse; gap: 14px; }
+    html body[class] #footer.footer-aid .footer-aid-copy { font-size: 12px !important; }
+}

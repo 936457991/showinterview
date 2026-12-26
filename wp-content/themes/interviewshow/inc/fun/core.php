@@ -589,21 +589,15 @@ function pk_checked_out($name, $out = '', $default = 0)
     }
 }
 
-//主题模式
+// 兼容旧模板的主题查询，前台始终使用浅色。
 function pk_theme_light()
 {
-    if (isset($_COOKIE['mode'])) {
-        return ($_COOKIE['mode'] == 'light') || $_COOKIE['mode'] == 'auto';
-    }
-    return pk_get_option('theme_mode', 'light') == 'light';
+    return true;
 }
 
 function pk_theme_mode()
 {
-    if (isset($_COOKIE['mode'])) {
-        return $_COOKIE['mode'];
-    }
-    return 'auto';
+    return 'light';
 }
 
 //动画载入
@@ -671,11 +665,7 @@ function pk_get_main_menu($mobile = false)
         $out .= '<li><a ' . (pk_is_checked('user_center') ? '' : 'data-no-instant') . ' data-bs-toggle="tooltip" title="用户中心" href="' . pk_user_center_url() . '"><img alt="用户中心" src="' . $avatar . '" class="min-avatar"></a></li>';
     }
     if (!$mobile) {
-        if (pk_is_checked('theme_mode_s')) {
-            $theme_icon = (pk_theme_mode() === 'auto' ? 'circle-half-stroke' : (pk_theme_light() ? 'sun' : 'moon'));
-            $out .= '<li><a class="colorMode" data-bs-toggle="tooltip" title="模式切换" href="#" onclick="event.preventDefault();" rel="nofollow" >' . pk_get_svg_icon($theme_icon, 'pk-icon') . '</a></li>';
-        }
-        $out .= '<li><a class="search-modal-btn" data-bs-toggle="tooltip" title="搜索" href="#" onclick="event.preventDefault();" rel="nofollow">' . pk_get_svg_icon('search', 'pk-icon') . '</a></li>';
+        $out .= '<li><a class="search-modal-btn" aria-label="搜索" aria-controls="search" aria-expanded="false" data-bs-toggle="tooltip" title="搜索" href="#" onclick="event.preventDefault();" rel="nofollow">' . pk_get_svg_icon('search', 'pk-icon') . '</a></li>';
     }
     $out .= '</ul>';
     return $out;

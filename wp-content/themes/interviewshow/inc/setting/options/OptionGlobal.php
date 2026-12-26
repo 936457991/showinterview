@@ -51,40 +51,10 @@ class OptionGlobal extends BaseOptionItem
                     ],
                 ],
                 [
-                    'id' => 'theme_mode',
-                    'label' => __('主题模式', PUOCK),
-                    'type' => 'radio',
-                    'sdt' => 'light',
-                    'radioType' => 'button',
-                    'options' => [
-                        [
-                            'value' => 'light',
-                            'label' => __('日光模式', PUOCK),
-                        ],
-                        [
-                            'value' => 'dark',
-                            'label' => __('暗黑模式', PUOCK),
-                        ],
-                    ],
-                ],
-                [
-                    'id' => 'theme_mode_s',
-                    'label' => __('允许切换主题模式', PUOCK),
-                    'type' => 'switch',
-                    'sdt' => true,
-                ],
-                [
                     'id' => 'nav_blur',
                     'label' => __('导航栏毛玻璃效果', PUOCK),
                     'type' => 'switch',
                     'sdt' => 'false',
-                ],
-                [
-                    'id' => 'nav_right_width',
-                    'label' => __('右侧导航栏宽度(px)', PUOCK),
-                    'type' => 'number',
-                    'sdt' => 150,
-                    'tips' => __('仅桌面端生效，建议范围 150-240（过小会挤压内容，过大影响阅读宽度）', PUOCK),
                 ],
                 [
                     'id' => 'html_page_permalink',

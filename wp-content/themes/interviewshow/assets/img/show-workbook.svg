@@ -1,0 +1,84 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 320" width="512" height="320" fill="none">
+ <defs>
+  <pattern id="shade" width="4.8" height="4.8" patternUnits="userSpaceOnUse" patternTransform="rotate(33)"><path d="M0 0V5" stroke="#2a2824" stroke-width="1.3"/></pattern>
+  <pattern id="grain" width="5" height="5" patternUnits="userSpaceOnUse"><path d="M1 1h.3m2 2h.2" stroke="#52291d" stroke-width=".8"/></pattern>
+  <g id="ring" stroke-width="2.7">
+   <circle r="5.4" fill="#26221e"/><path d="M-1 1C-7-5-7-26-2-29S6-25 6-17" stroke-width="6"/><path d="M-2 0C-7-10-6-28-2-29" stroke="#fff8e8" stroke-width="1.35"/>
+  </g>
+  <path id="spark" d="M0-13Q.5-1 10 0Q1 1 0 13Q-1 2-10 0Q-1-1 0-13Z"/>
+ </defs>
+ <g stroke="#25231f" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">
+  <!-- Desk shadows and the cat -->
+  <path d="M28 262Q75 255 103 259L286 271L379 259Q437 250 492 268L472 274L388 277L320 292L203 299L136 278L67 277Z" fill="url(#shade)" stroke="none" opacity=".62"/>
+  <path d="M30 269L95 268M381 275L486 273M8 269H18M410 281H443M107 280H127" stroke-width="1.7"/>
+  <path d="M97 251Q52 267 38 247C23 228 51 206 35 191C26 182 18 191 15 184C11 173 26 166 39 173C69 188 42 223 57 235Q71 246 95 227" fill="#22211e"/>
+  <path d="M47 187q-3-7-11-8m8 13-2-3" stroke="#fff6da" stroke-width="1.4"/>
+  <path fill="#22211e" d="M120 258Q76 277 66 246Q53 212 77 182C51 167 56 145 58 126L51 87Q50 80 59 85L91 106Q111 96 139 105L156 80Q161 71 166 85L176 135Q196 186 156 193L215 245L188 264Z"/>
+  <path fill="#fd8753" stroke="none" d="M62 98L80 111L65 119ZM147 107L159 89L164 119Z"/>
+  <g transform="rotate(-6 120 145)">
+   <ellipse cx="92" cy="139" rx="13" ry="16" fill="#fff9e9"/>
+   <ellipse cx="137" cy="139" rx="13" ry="16" fill="#fff9e9"/>
+   <ellipse cx="96" cy="138" rx="6" ry="10" fill="#22211e"/>
+   <ellipse cx="141" cy="138" rx="6" ry="10" fill="#22211e"/>
+   <path d="M96 133h.3m45 0h.3" stroke="#fff" stroke-width="4"/>
+   <path d="M111 152h8l-4 4Z" stroke="#f8a673" fill="#f8a673"/>
+   <path d="M114 157q-1 9-9 5m9-5q4 10 10 4" stroke="#fef6e2" stroke-width="1.65"/>
+   <path d="M75 150l-35-10m34 17-38-1m40 8-24 6m104-21 25-9m-23 17 23-1" stroke-width="1.5"/>
+   <path d="M66 148l13 4m-13 4 15 2m-10 7 10-3m66-7 13-3" stroke="#fff1d5" stroke-width="1.2"/>
+  </g>
+  <path d="M80 191Q111 203 144 186L141 195Q108 211 82 199Z" fill="#ff632e" stroke="#ff632e"/>
+  <circle cx="109" cy="205" r="8" fill="#ffbc51"/><path d="M105 203h7m-3 0v7" stroke-width="1.8"/>
+  <path d="M82 251Q71 219 85 216Q95 215 103 233L113 254M84 246Q81 237 83 232" stroke="#fff1d5" stroke-width="1.4"/>
+  <!-- Orange-backed spiral sketch pad -->
+  <g transform="translate(185 47) rotate(8)">
+   <path d="M17 5L187 2Q196 2 196 13L195 232Q195 241 186 241L10 241Q0 241 0 232L2 23Z" fill="#211f1a"/>
+   <rect x="0" y="3" width="192" height="232" rx="9" fill="#ff672b"/>
+   <path d="M7 13L184 9L181 228L7 229Z" fill="url(#grain)" stroke="none"/>
+   <path d="M12 4L179 4L180 221L11 223Z" fill="#e6d5b5"/>
+   <path d="M11 4H178L177 215L11 218Z" fill="#fff9eb"/>
+   <path d="M9 2L176 1L175 187Q174 209 153 213L8 212Z" fill="#fffdf5"/>
+   <path d="M174 186Q160 198 151 194L151 213Q170 209 174 186Z" fill="#ffd6a5"/>
+   <path d="M20 161L22 182M20 192L20 202M165 12L164 39" stroke-width="1.3" stroke="#d2bfa1"/>
+   <use href="#ring" x="27" y="13"/><use href="#ring" x="53" y="13"/><use href="#ring" x="79" y="13"/><use href="#ring" x="105" y="13"/><use href="#ring" x="131" y="13"/><use href="#ring" x="157" y="13"/>
+   <path d="M29 40L117 39L116 48L30 50Z" fill="#ff9558" stroke="#ff9558"/>
+   <path d="M30 43L74 42M82 43L115 42" stroke-width="4.6"/>
+   <path d="M31 72L48 71L48 89L30 89ZM31 112L48 111L48 129L30 129ZM31 152L48 151L48 169L30 169Z" stroke-width="2.3"/>
+   <path d="M34 76L40 84L55 63M34 116L40 124L55 103" stroke="#ff6229" stroke-width="4.5"/>
+   <path d="M64 75L142 74M64 115L134 114M64 155L145 154" stroke-width="3.6"/>
+   <path d="M64 86L97 85M103 85L116 85M64 126L105 126M64 166L82 166M88 166L119 165" stroke="#908a7d" stroke-width="2.4"/>
+   <path d="M27 193Q52 186 73 191M36 198L61 194" stroke="#ff7334" stroke-width="2"/>
+  </g>
+  <!-- Paw over the paper -->
+  <path d="M112 234Q128 217 149 216Q169 215 175 227Q179 236 169 239Q166 251 153 247Q143 259 129 248L120 251" fill="#24231e"/>
+  <path d="M154 246Q154 238 150 235M168 238Q169 230 164 228" stroke="#fff9e6" stroke-width="1.6"/>
+  <!-- A pencil rests diagonally on the page -->
+  <g transform="translate(268 253) rotate(36)">
+   <path d="M4 1L-6-36L-4-233Q2-240 16-232L15-33Z" stroke="none" fill="url(#shade)"/>
+   <path d="M0 1L-11-34V-213H11L10-34Z" fill="#fdd8ab"/>
+   <path d="M-11-210L11-210L10-34L4-38L-1-33L-7-39L-11-34Z" fill="#ff702e"/>
+   <path d="M-6-208L-7-39M4-209L4-38" stroke-width="1.6"/>
+   <path d="M-2-54V-150M-2-162V-177" stroke="#ffd7af" stroke-width="2"/>
+   <path d="M-11-214L-11-229Q-10-237-1-237Q11-238 11-230V-214Z" fill="#ffb193"/>
+   <path d="M-12-219H12V-204H-12Z" fill="#fff6e4"/>
+   <path d="M-10-214H10M-9-209H11" stroke-width="1.4"/>
+   <path d="M-4-12Q0-9 4-12L0 2Z" fill="#25231f"/>
+  </g>
+  <!-- Tea, ceramic mug and saucer -->
+  <ellipse cx="409" cy="258" rx="64" ry="14" fill="#fff8e8"/>
+  <ellipse cx="410" cy="258" rx="47" ry="7" fill="#24231e"/>
+  <path d="M442 193C473 173 495 196 482 222Q472 243 444 239L445 227C473 230 482 187 443 207Z" fill="#ff702f"/>
+  <path d="M361 191L453 189Q454 245 435 256Q414 267 380 257Q361 250 361 191Z" fill="#ff6b30"/>
+  <path d="M431 199Q439 243 417 260Q450 260 451 191" stroke="none" fill="url(#grain)"/>
+  <ellipse cx="407" cy="189" rx="46" ry="12" fill="#fff5da"/>
+  <path d="M369 194Q412 178 444 194Q417 205 369 194" fill="#24231e" stroke-width="1.6"/>
+  <path d="M374 207Q374 228 379 233M381 239l2 4" stroke="#fff6dd" stroke-width="3.4"/>
+  <path d="M398 218L391 226L399 232M419 218L426 225L418 232M412 215L405 235" stroke="#fff7e5" stroke-width="3.6"/>
+  <path d="M398 169C375 149 421 138 397 113M414 158C406 147 432 138 421 121" stroke-width="2.5"/>
+  <!-- Ink motion marks -->
+  <path d="M91 71L83 54M103 68L106 43M115 72L126 55" stroke="#ff652d" stroke-width="3.8"/>
+  <use href="#spark" x="443" y="91" fill="#ff702e" stroke-width="1.6"/>
+  <use href="#spark" x="143" y="43" fill="#fff5db" stroke-width="1.6"/>
+  <path d="M469 128l1 15m-7-8 15-1M23 105l-1 14m-7-7h15" stroke="#ff702e" stroke-width="2.3"/>
+  <path d="M387 55Q404 34 429 44M426 36L434 45L424 51" stroke-width="2.3"/>
+ </g>
+</svg>

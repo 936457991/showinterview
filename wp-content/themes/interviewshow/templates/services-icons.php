@@ -1,0 +1,9 @@
+<?php
+// Hand-drawn icons in service order.
+return [
+    '<div class="asign" style="background:#dce5ff"><svg width="37" height="37" viewBox="0 0 48 48" fill="none" stroke="#201e1c" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 10q0-3 4-3h18q4 0 4 4v11q0 4-4 4H17l-8 6 1-6q-4 0-4-4Z"></path><path d="M16 32q1 4 5 4h10l8 6-1-6q4 0 4-4V20q0-3-4-3m-24 0h1m4 0h1m4 0h1"></path></svg></div>',
+    '<div class="asign" style="background:#d6e9cd"><svg width="37" height="37" viewBox="0 0 48 48" fill="none" stroke="#201e1c" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="17" y="5" width="14" height="10" rx="2"></rect><rect x="4" y="30" width="14" height="11" rx="2"></rect><rect x="30" y="30" width="14" height="11" rx="2"></rect><path d="M24 15v7H11v8m13-8h13v8"></path></svg></div>',
+    '<div class="asign" style="background:#ffe3c9"><svg width="37" height="37" viewBox="0 0 48 48" fill="none" stroke="#201e1c" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="9" width="35" height="28" rx="4"></rect><path d="M7 17h33M11 13h1m4 0h1M19 23l-5 4 5 4m9-8 5 4-5 4m-5 1 2-10"></path></svg></div>',
+    '<div class="asign" style="background:#f2dfee"><svg width="37" height="37" viewBox="0 0 48 48" fill="none" stroke="#201e1c" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="14" width="38" height="25" rx="4"></rect><path d="M16 14V9q0-2 3-2h10q3 0 3 2v5M5 22q19 9 38 0m-19 2v6"></path></svg></div>',
+    '<div class="asign" style="background:#ffeead"><svg width="37" height="37" viewBox="0 0 48 48" fill="none" stroke="#201e1c" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 40l3-11L32 7q3-3 6 0l3 3q2 2-1 5L18 37 7 40Zm3-11 8 8m10-26 8 8m-11 21h16M12 34l2 2"></path></svg></div>',
+];
