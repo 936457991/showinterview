@@ -39,6 +39,35 @@
             }
         }
 
+        /* Keep one in-flow mobile toolbar. The desktop sidebar keeps its own controls. */
+        @media (max-width: 991.98px) {
+            #header-box,
+            #rb-float-actions > button.search-modal-btn,
+            #rb-float-actions > button.colorMode {
+                display: none;
+            }
+            #header {
+                position: sticky;
+                top: 0;
+                height: auto;
+            }
+            #header > .navbar {
+                position: static;
+                height: auto;
+                min-height: 48px;
+            }
+            #header .mobile-menus button {
+                display: grid;
+                place-items: center;
+                width: clamp(34px, 11vw, 44px);
+                height: 44px;
+                border: 0;
+                padding: 0;
+                background: transparent;
+                color: inherit;
+            }
+        }
+
         /* A11y: 清晰的键盘焦点样式（提升无障碍分数） */
         a:focus-visible,
         button:focus-visible,
@@ -639,15 +668,21 @@ echo current_theme_supports('custom-background') ? ' custom-background' : ''; ?>
                         <?php echo pk_get_main_menu() ?>
                     </div>
                 </div>
-                <div class="mobile-menus d-block d-lg-none p-1 puock-text">
-                    <?php pk_svg_icon('bars', 'pk-icon t-md mr-2 mobile-menu-s') ?>
+                <div class="mobile-menus d-flex d-lg-none puock-text">
+                    <button type="button" class="mobile-menu-s" aria-label="打开菜单" aria-controls="mobile-menu">
+                        <?php pk_svg_icon('bars', 'pk-icon t-md') ?>
+                    </button>
                     <?php if (pk_is_checked('theme_mode_s')): ?>
-                        <?php 
+                        <button type="button" class="colorMode" aria-label="切换主题">
+                            <?php
                             $theme_icon = (pk_theme_mode() === 'auto' ? 'circle-half-stroke' : (pk_theme_light() ? 'sun' : 'moon'));
-                            pk_svg_icon($theme_icon, 'pk-icon colorMode t-md mr-2');
-                        ?>
+                            pk_svg_icon($theme_icon, 'pk-icon t-md');
+                            ?>
+                        </button>
                     <?php endif; ?>
-                    <?php pk_svg_icon('search', 'pk-icon search-modal-btn t-md position-relative') ?>
+                    <button type="button" class="search-modal-btn" aria-label="搜索" aria-controls="search">
+                        <?php pk_svg_icon('search', 'pk-icon t-md') ?>
+                    </button>
                 </div>
             </div>
         </div>

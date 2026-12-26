@@ -630,6 +630,12 @@ function pk_init_register_assets()
 
 add_action('wp_enqueue_scripts', 'pk_init_register_assets');
 
+// Layer loads theme/default/layer.css relative to its own script URL.
+add_filter('litespeed_optimize_js_excludes', static function ($files) {
+    $files[] = '/assets/libs/layer/layer.js';
+    return $files;
+});
+
 add_filter('script_loader_tag', 'pk_assets_scr_handle', 10, 3);
 add_filter('style_loader_tag', 'pk_assets_href_handle', 10, 3);
 function pk_assets_scr_handle($tag, $handle, $source)
