@@ -2,11 +2,7 @@
 // The title and lead follow the edited WordPress page, including future translations.
 $title = get_the_title();
 $accent = ['zh_TW' => '面試輔導團隊', 'en_US' => 'for North America'][get_locale()] ?? '面试辅助团队';
-$lead = get_post_field('post_excerpt', get_queried_object_id());
-if (!$lead && preg_match('~<p\b[^>]*>(.*?)</p>~is', get_post_field('post_content', get_queried_object_id()), $paragraph)) {
-    $lead = wp_html_excerpt(wp_strip_all_tags(strip_shortcodes($paragraph[1])), 96, '…');
-    $lead = preg_split('/(?<=。)/u', $lead, 2)[0];
-}
+$lead = interviewshow_home_lead();
 $posts_page = (int) get_option('page_for_posts');
 $hero_path = '/assets/img/interview-hero';
 $hero_url = get_template_directory_uri() . $hero_path;

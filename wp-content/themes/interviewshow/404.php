@@ -1,33 +1,17 @@
 <?php
-
 get_header();
-
+$blog = (int) get_option('page_for_posts');
 ?>
-
-    <div id="content" class="mt20 container min-height-container">
-
-        <?php echo pk_breadcrumbs() ?>
-
-        <div class="text-center p-block puock-text">
-            <h3 class="mt20"><?php _e('你访问的资源不存在！', PUOCK) ?></h3>
-            <h5 class="mt20"><span id="time-count-down">3</span><?php _e('秒后即将跳转至首页', PUOCK) ?></h5>
-            <div class="text-center mt20">
-                <a class="a-link" href="<?php echo home_url() ?>"><?php pk_svg_icon('home', 'pk-icon') ?>&nbsp;<?php _e('返回首页', PUOCK) ?></a>
-            </div>
-        </div>
-        <script>
-            var timeCountDownS = 3;
-            var timeCountDownVal = 3;
-            timeCountDownVal = setInterval(function () {
-                $("#time-count-down").text(--timeCountDownS);
-            },1000);
-            setTimeout(function () {
-                window.clearInterval(timeCountDownVal);
-                window.location = '/';
-            },3000);
-        </script>
+<main id="content" class="container-fluid min-height-container show-not-found">
+    <span class="show-kicker">404</span>
+    <h1><?php echo esc_html(interviewshow_text('找不到这个页面')); ?></h1>
+    <p><?php echo esc_html(interviewshow_text('试试搜索公司或岗位，或浏览面试案例。')); ?></p>
+    <?php get_template_part('templates/show-search', null, ['placeholder' => interviewshow_text('公司或岗位')]); ?>
+    <div class="show-actions">
+        <?php if ($blog): ?>
+            <a class="show-primary" href="<?php echo esc_url(get_permalink($blog)); ?>"><?php echo esc_html(interviewshow_text('面试案例')); ?> <span aria-hidden="true">→</span></a>
+        <?php endif; ?>
+        <a href="<?php echo esc_url(interviewshow_home_url()); ?>"><?php echo esc_html(interviewshow_text('返回首页')); ?></a>
     </div>
-
-
-
-<?php get_footer() ?>
+</main>
+<?php get_footer(); ?>

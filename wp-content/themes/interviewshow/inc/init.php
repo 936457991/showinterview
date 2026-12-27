@@ -2,6 +2,18 @@
 
 require_once __DIR__ . '/show-languages.php';
 
+// LiteSpeed can remove every query string at priority 999. Restore only the
+// version registered for our own assets, leaving CDN and plugin URLs alone.
+function interviewshow_asset_version($src, $handle) {
+    if (!$src || is_admin() || str_contains($src, '?') ||
+        !preg_match('/^(?:puock(?:-|$)|show-|interviewshow-)/', $handle)) return $src;
+    $registry = current_filter() === 'style_loader_src' ? wp_styles() : wp_scripts();
+    $version = $registry->registered[$handle]->ver ?? null;
+    return $version ? add_query_arg('ver', $version, $src) : $src;
+}
+add_filter('style_loader_src', 'interviewshow_asset_version', 1001, 2);
+add_filter('script_loader_src', 'interviewshow_asset_version', 1001, 2);
+
 if (is_readable(__DIR__ . '/show-services.php')) {
     require_once __DIR__ . '/show-services.php';
 }
@@ -364,7 +376,7 @@ function pk_init_register_assets()
     // Cache-busting for custom assets: bump this suffix when you update custom CSS/JS.
     // (User-requested: do NOT use filemtime())
     // Bump this suffix to bust caches when you update custom CSS/JS.
-    $pk_custom_assets_ver = PUOCK_CUR_VER_STR . '.44';
+    $pk_custom_assets_ver = PUOCK_CUR_VER_STR . '.45';
     // Small, safe UI overrides (modern typography + cards/buttons)
     wp_enqueue_style('puock-beautify', $pk_theme_uri . '/assets/css/beautify.css', ['puock'], $pk_custom_assets_ver);
     if (function_exists('pll_current_language') && pll_current_language()) {
@@ -391,6 +403,9 @@ function pk_init_register_assets()
             'copy' => interviewshow_text('复制微信号'), 'copied' => interviewshow_text('已复制'),
             'manual' => interviewshow_text('请手动复制'), 'id' => interviewshow_text('微信号'),
             'email' => interviewshow_text('电子邮箱'), 'website' => interviewshow_text('官方网站'),
+            'services' => interviewshow_text('服务介绍'), 'pricing' => interviewshow_text('查看服务与价格'),
+            'pricingUrl' => interviewshow_page_url('services') . '#options',
+            'contactHint' => interviewshow_text('添加时请注明目标岗位、面试轮次和时间。'),
         ]);
     }
     if ($contact) {

@@ -203,7 +203,7 @@ echo current_theme_supports('custom-background') ? ' custom-background' : ''; ?>
             </div>
         </div>
     </div>
-    <div id="mobile-menu" class="d-none">
+    <div id="mobile-menu" class="d-none" role="dialog" aria-modal="true" aria-label="<?php echo esc_attr(interviewshow_text('手机导航')); ?>">
         <div class="menus">
             <div class="p-block">
                 <div class="text-end">

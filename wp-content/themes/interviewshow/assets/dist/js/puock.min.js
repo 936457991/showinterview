@@ -712,40 +712,58 @@ class Puock {
     }
 
     registerMobileMenu() {
-        const fn = (s) => {
-            if (typeof (s) !== 'string') {
-                s = 'Out'
+        // InstantClick may replace the whole page wrapper between visits.
+        let menu, backdrop, opener;
+        let background = [];
+        const close = () => {
+            if (!opener || opener.attr("aria-expanded") !== "true") return;
+            menu.attr("class", "d-none");
+            backdrop.attr("class", "modal-backdrop d-none");
+            background.forEach(node => node.removeAttribute("inert"));
+            background = [];
+            document.body.classList.remove("show-menu-open");
+            opener.attr("aria-expanded", "false").trigger("focus");
+            menu = backdrop = opener = null;
+        };
+        $(document).on("click", ".mobile-menu-s", event => {
+            if (opener && opener[0].isConnected) return;
+            menu = $("#mobile-menu");
+            backdrop = $("#mobile-menu-backdrop");
+            if (!menu.length) return;
+            opener = $(event.currentTarget);
+            opener.attr("aria-expanded", "true");
+            document.body.classList.add("show-menu-open");
+            menu.attr("class", "animated fadeInLeft");
+            backdrop.attr("class", "modal-backdrop animated fadeIn");
+            // The dialog lives inside the page wrapper. Isolate both levels
+            // and leave already-inert elements untouched on close.
+            for (let root = menu[0]; root !== document.body; root = root.parentElement) {
+                for (const node of root.parentElement.children) {
+                    if (node === root || node === backdrop[0] || node.matches("script,style,link,[inert]")) continue;
+                    node.setAttribute("inert", "");
+                    background.push(node);
+                }
             }
-            const menu = $("#mobile-menu");
-            const backdrop = $("#mobile-menu-backdrop");
-            $(".mobile-menu-s").attr("aria-expanded", String(s !== "Out"));
-            
-            if (s === 'Out') {
-                $(".mobile-menu-s").focus();
-                // 关闭：添加淡出动画
-                menu.attr("class", "animated fadeOutLeft");
-                backdrop.attr("class", "modal-backdrop animated fadeOut");
-                // 动画结束后隐藏
-                menu.one('animationend', () => {
-                    menu.addClass("d-none").removeClass("animated fadeOutLeft");
-                });
-                backdrop.one('animationend', () => {
-                    backdrop.addClass("d-none").removeClass("animated fadeOut");
-                });
-            } else {
-                // 打开：移除隐藏并添加淡入动画
-                menu.removeClass("d-none").attr("class", "animated fadeInLeft");
-                backdrop.removeClass("d-none").attr("class", "modal-backdrop animated fadeIn");
-                menu.find(".mobile-menu-close").focus();
-            }
-        }
-        $(document).on("click", "#mobile-menu-backdrop", fn);
-        $(document).on("click", ".mobile-menu-close", fn);
-        $(document).on("click", ".mobile-menu-s", () => {
-            fn('In');
+            menu.find(".mobile-menu-close").trigger("focus");
         });
+        $(document).on("click", "#mobile-menu-backdrop, .mobile-menu-close, #mobile-menu a[href]:not([href='#'])", close);
         $(document).on("keydown", event => {
-            if (event.key === "Escape" && $(".mobile-menu-s").attr("aria-expanded") === "true") fn("Out");
+            if (!opener || opener.attr("aria-expanded") !== "true") return;
+            if (event.key === "Escape") {
+                event.preventDefault();
+                close();
+            } else if (event.key === "Tab") {
+                const items = menu.find("a[href], button:enabled, [tabindex]")
+                    .filter(":visible").filter((_, item) => item.tabIndex >= 0);
+                const edge = event.shiftKey ? items.first() : items.last();
+                if (edge.is(document.activeElement) || !menu[0].contains(document.activeElement)) {
+                    event.preventDefault();
+                    (event.shiftKey ? items.last() : items.first()).trigger("focus");
+                }
+            }
+        });
+        window.matchMedia("(min-width: 992px)").addEventListener("change", event => {
+            if (event.matches) close();
         });
     }
 

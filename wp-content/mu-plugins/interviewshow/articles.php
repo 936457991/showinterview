@@ -200,7 +200,8 @@ function register_article_features() {
 		$html = clean_article_links( $html, $linked );
 		$picks = reading_picks( reading_slug( get_permalink( $post ) ), $linked );
 		if ( $picks ) {
-			$html .= '<p class="interviewshow-cases"><strong>同公司案例</strong>　' . implode( ' · ', $picks ) . '</p>';
+			$html .= '<nav class="interviewshow-cases" aria-labelledby="same-company-title">'
+				. '<strong id="same-company-title">同公司案例</strong>' . implode( '', $picks ) . '</nav>';
 		}
 		return $html . related_articles( $post, array_keys( $picks ), $linked );
 	}, 30 );
@@ -213,8 +214,10 @@ function register_article_features() {
 			return;
 		}
 		wp_enqueue_style( 'interviewshow-article', plugins_url( 'article.css', __FILE__ ), array(), filemtime( $style ) );
-		if ( is_readable( $script ) && preg_match( '/<pre\b/i', get_post_field( 'post_content', get_queried_object_id() ) ) ) {
-			wp_enqueue_script( 'interviewshow-code', plugins_url( 'code.js', __FILE__ ), array( 'jquery' ), filemtime( $script ), true );
+		$content = get_post_field( 'post_content', get_queried_object_id() );
+		$has_code = preg_match( '/<pre\b/i', $content );
+		if ( is_readable( $script ) && ( $has_code || preg_match( '/<table\b/i', $content ) || preg_match_all( '/<h[1-4]\b/i', $content ) >= 20 ) ) {
+			wp_enqueue_script( 'interviewshow-code', plugins_url( 'code.js', __FILE__ ), $has_code ? array( 'jquery' ) : array(), filemtime( $script ), true );
 			$labels = array(
 				'code' => '代码', 'lines' => '%d 行', 'copy' => '复制代码', 'copied' => '已复制',
 				'collapse' => '收起代码', 'expand' => '展开全部 %d 行', 'manual' => '已选中，请手动复制',

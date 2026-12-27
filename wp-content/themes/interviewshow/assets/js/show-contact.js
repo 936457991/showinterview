@@ -82,9 +82,26 @@
                 row.replaceChildren(label, link);
                 decorate(row, 'mail', labels.email);
             }
-        } else if (['website', '官网', '官網'].includes(name) && row.querySelector('a')) {
-            decorate(row, 'site', labels.website);
+        } else if (['website', '官网', '官網', '网站', '網站'].includes(name) && row.querySelector('a')) {
+            const link = row.querySelector('a');
+            const home = /^https?:\/\/(www\.)?interviewshow\.com\/?$/i;
+            const isDefault = home.test(link.href) && home.test(value);
+            if (isDefault) {
+                link.href = labels.pricingUrl;
+                link.textContent = labels.pricing;
+                link.removeAttribute('target');
+                link.removeAttribute('title');
+                row.replaceChildren(label, link);
+            }
+            decorate(row, 'site', isDefault ? labels.services : labels.website);
             list.append(row);
         }
     }
+    // Only replace the original prompts. Custom Page instructions take precedence.
+    const hint = list.nextElementSibling;
+    if (hint?.matches('p') && !hint.children.length && [
+        '为了保证我们尽快联系和评估您的需求，添加时请注明您的面试、笔试具体要求',
+        '聯絡時請註明面試或筆試的具體要求，方便我們儘快評估需求並回覆你。',
+        'When you contact us, include the requirements for your interview or assessment. That helps us understand what you need and respond promptly.'
+    ].includes(hint.textContent.trim())) hint.textContent = labels.contactHint;
 })();

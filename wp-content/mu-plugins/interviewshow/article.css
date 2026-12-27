@@ -96,6 +96,10 @@
 	border-radius: 10px;
 }
 #post .content-main .wp-block-table table { margin: 0; width: 100%; border: 0; font-size: .92em; }
+#post .content-main .wp-block-table :is(td, th, td > div) {
+	word-break: normal;
+	overflow-wrap: anywhere;
+}
 #post .content-main .wp-block-table :is(thead, tbody, tr) { border: 0; }
 #post .content-main .wp-block-table :is(td, th) {
 	min-width: 8em;
@@ -111,7 +115,9 @@
 #post #post-main .interviewshow-reading h2 { margin-top: 1.2em; }
 #post .interviewshow-reading ul { list-style: none; padding: 0; margin: 0; }
 #post #post-main .interviewshow-reading li { margin: 0; border-bottom: 1px solid var(--pk-c-border); }
-#post #post-main .interviewshow-reading a {
+#post .interviewshow-cases { margin-block: 2.5em 1.5em; }
+#post #post-main .interviewshow-cases strong { display: block; font-size: 1.15em; }
+#post #post-main :is(.interviewshow-reading, .interviewshow-cases) a {
 	display: flex;
 	align-items: center;
 	justify-content: space-between;
@@ -120,10 +126,128 @@
 	line-height: 1.6;
 	font-weight: 550;
 	color: var(--pk-c-font);
+	word-break: normal;
 	overflow-wrap: anywhere;
+	text-wrap: pretty;
 }
-#post .interviewshow-reading a::after { content: "→"; color: var(--pk-c-primary); }
-#post #post-main .interviewshow-reading a:hover { color: var(--pk-c-primary); }
+#post .interviewshow-cases a + a { border-top: 1px solid var(--pk-c-border); }
+#post .interviewshow-cases + .interviewshow-reading { margin-top: 0; }
+#post :is(.interviewshow-reading, .interviewshow-cases) a::after { content: "→"; color: var(--pk-c-primary); }
+#post #post-main :is(.interviewshow-reading, .interviewshow-cases) a:hover { color: var(--pk-c-primary); }
+
+/* Keep inline API examples inside the article. Code blocks retain their indentation. */
+#post .content-main code:not(pre code) {
+	display: inline;
+	color: var(--pk-c-primary);
+	white-space: normal;
+	overflow-wrap: anywhere;
+	word-break: normal;
+	-webkit-box-decoration-break: clone;
+	box-decoration-break: clone;
+}
+#post :is(.outline-toggle, .outline-return, .article-cell-label) { display: none; }
+@media screen and (max-width: 991.98px) {
+	#post .article-outline { scroll-margin-top: 82px; }
+	#post .article-outline .outline-group {
+		display: grid;
+		grid-template-columns: minmax(0, 1fr) 44px;
+	}
+	#post .article-outline .outline-group > ul { grid-column: 1 / -1; }
+	#post .outline-toggle[aria-expanded="false"] + ul { display: none; }
+	#post :is(.outline-toggle, .outline-return) {
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		min-height: 44px;
+		border: 0;
+		background: transparent;
+		color: var(--pk-c-primary);
+		cursor: pointer;
+	}
+	#post .outline-toggle::after {
+		content: "";
+		width: 8px;
+		height: 8px;
+		border-right: 1.5px solid;
+		border-bottom: 1.5px solid;
+		transform: rotate(45deg);
+	}
+	#post .outline-toggle[aria-expanded="true"]::after { transform: rotate(225deg); }
+	#post .outline-return { margin-inline-start: auto; padding: 0 4px; font-size: 14px; }
+	#post #post-main .outline-return + h2 { margin-top: .45em; }
+}
+@media (max-width: 575.98px) {
+	#post .content-main .wp-block-table:has(tr > :nth-child(3)):not(:has(tr > :nth-child(4))) table {
+		width: 100%;
+		table-layout: auto;
+	}
+	#post .content-main .wp-block-table:has(tr > :nth-child(3)):not(:has(tr > :nth-child(4))) :is(th, td) {
+		min-width: 0;
+		padding: 11px 8px;
+		line-height: 1.6;
+		word-break: normal;
+		overflow-wrap: anywhere;
+	}
+	/* One row per group for simple, labelled wide tables. Unrecognised tables stay scrollable. */
+	#post .content-main .wp-block-table .article-wide-table,
+	#post .article-wide-table :is(thead, tbody, tr) { display: block; }
+	#post .article-wide-table .article-column-labels {
+		position: absolute;
+		clip-path: inset(50%);
+		width: 1px;
+		height: 1px;
+		overflow: hidden;
+	}
+	#post .content-main .article-wide-table tr:not(.article-column-labels) {
+		padding: 10px 14px;
+		background: transparent;
+	}
+	#post .content-main .article-wide-table tbody tr + tr:not(.article-column-labels + tr) {
+		border-top: 1px solid var(--pk-c-border);
+	}
+	#post .content-main .article-wide-table tr td {
+		display: grid;
+		grid-template-columns: minmax(0, 5.6em) minmax(0, 1fr);
+		gap: .65em;
+		min-width: 0;
+		padding: 5px 0;
+		border: 0;
+		line-height: 1.6;
+		word-break: normal;
+		overflow-wrap: anywhere;
+	}
+	#post .article-wide-table .article-cell-label {
+		display: block;
+		font-size: .9em;
+		font-weight: 650;
+		color: var(--pk-c-primary);
+	}
+	#post .single-next-or-pre > .col-6 {
+		width: 100%;
+		flex: 0 0 100%;
+		max-width: 100%;
+		border-inline-end: 0 !important;
+	}
+	#post .single-next-or-pre > .col-6 + .col-6 { border-top: 1px solid var(--pk-c-border); }
+	#post .single-next-or-pre .abhl {
+		display: flex;
+		align-items: baseline;
+		gap: 12px;
+		padding: 14px 0;
+		text-align: start;
+	}
+	#post .single-next-or-pre .abhl span { order: -1; flex: none; color: var(--pk-c-sub); }
+	#post .single-next-or-pre .abhl .t-line-1 {
+		display: -webkit-box;
+		-webkit-box-orient: vertical;
+		-webkit-line-clamp: 2;
+		white-space: normal;
+		word-break: normal;
+		line-height: 1.55;
+		overflow-wrap: anywhere;
+		margin: 0;
+	}
+}
 
 .article-code {
 	margin: 1.4em 0;

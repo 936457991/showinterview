@@ -1,5 +1,6 @@
 <?php
 get_header();
+require_once __DIR__ . '/inc/show-pages.php';
 $show_intro = false;
 $layout = function_exists('interviewshow_service_layout') ? interviewshow_service_layout() : '';
 $source = $layout ? interviewshow_service_content(get_queried_object_id()) : null;
@@ -16,9 +17,10 @@ if (is_front_page() && have_posts() && !post_password_required()) {
             get_template_part('templates/box', 'global-bottom');
             continue;
         }
-        echo pk_breadcrumbs();
+        if (!$show_intro) echo pk_breadcrumbs();
+        $privacy = !$show_intro && interviewshow_is_page(get_the_ID(), 'privacypolicy');
     ?>
-        <div id="page-empty">
+        <div id="page-empty"<?php if ($privacy) echo ' class="show-privacy"'; ?>>
             <div id="page-<?php the_ID() ?>" class="row row-cols-1">
                 <?php if (pk_is_checked('use_post_toc_sidebar', true)): // 默认开启左侧目录 ?>
                     <div class="col-lg-2 d-none d-lg-block">
@@ -42,7 +44,21 @@ if (is_front_page() && have_posts() && !post_password_required()) {
                             </div>
                         </div>
                         <div class="mt20 puock-text <?php get_entry_content_class() ?>">
-                            <?php the_content() ?>
+                            <?php
+                            if ($show_intro) get_template_part('templates/home', 'paths');
+                            if ($show_intro || $privacy) {
+                                $formatter = $show_intro ? 'interviewshow_home_content' : 'interviewshow_privacy_content';
+                                add_filter('the_content', $formatter, 40);
+                                the_content();
+                                remove_filter('the_content', $formatter, 40);
+                            } else {
+                                the_content();
+                            }
+                            if ($show_intro): ?>
+                                <div class="show-actions show-home-contact">
+                                    <a class="show-primary" href="<?php echo esc_url(interviewshow_page_url('contactus')); ?>"><?php echo esc_html(interviewshow_text('立即联系 Interview Show')); ?> <span aria-hidden="true">→</span></a>
+                                </div>
+                            <?php endif; ?>
                             <?php do_action('pk_page_content_footer'); ?>
                             <?php
                             $link_pages = wp_link_pages(array(

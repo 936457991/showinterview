@@ -15,7 +15,7 @@
             const fields = { ...page.copy, ...attributes.fields };
             return el('div', blockEditor.useBlockProps(),
                 el(components.PanelBody, { title: '页面文案与按钮', initialOpen: false },
-                    el('p', null, '每个二级标题对应一张服务卡片。请在正文中修改简称、价格和内容。页尾已有联系链接时，请直接修改该链接的文字。'),
+                    el('p', null, '每个二级标题对应一项服务。可在价格下新建一个段落，以“' + page.focusPrefix.trim() + '”开头，填写价格旁的简短说明。第一段正文是简介，后续内容是详情。页尾已有联系链接时，请直接修改该链接的文字。'),
                     ...Object.keys(page.copy).map(label => el(components.TextControl, {
                         key: label, label, value: fields[label],
                         onChange: value => setAttributes({ fields: { ...fields, [label]: value } }),

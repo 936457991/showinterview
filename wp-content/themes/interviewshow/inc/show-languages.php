@@ -15,6 +15,24 @@ function interviewshow_labels() {
         '页脚链接' => ['頁尾連結', 'Footer links'],
         '隐私政策' => ['隱私權政策', 'Privacy policy'],
         '首页' => ['首頁', 'Home'],
+        '返回首页' => ['返回首頁', 'Back home'],
+        '找不到这个页面' => ['找不到這個頁面', 'Page not found'],
+        '试试搜索公司或岗位，或浏览面试案例。' => ['試試搜尋公司或職缺，或瀏覽面試案例。', 'Search for a company or role, or browse interview guides.'],
+        '公司或岗位' => ['公司或職缺', 'Company or role'],
+        '在简体中文案例中搜索' => ['搜尋簡體中文案例', 'Search guides in Simplified Chinese'],
+        '搜索简体中文案例' => ['搜尋簡體中文面試案例', 'Search Chinese guides'],
+        '目前的面试案例以简体中文发布。可按公司名或岗位搜索。' => ['目前的面試案例以簡體中文刊登。可用公司名或職缺搜尋。', 'Our interview guides are in Simplified Chinese. Search by company or role.'],
+        '浏览简体中文面试案例' => ['瀏覽簡體中文面試案例', 'Browse guides in Simplified Chinese'],
+        '你在准备哪一轮？' => ['你在準備哪一關？', 'What are you preparing for?'],
+        'OA 在线笔试' => ['OA 線上筆試', 'Online assessment (OA)'],
+        'VO 技术面试' => ['VO 技術面試', 'Virtual onsite (VO)'],
+        '看笔试题型和解题思路' => ['看筆試題型和解題思路', 'Online assessments and solutions'],
+        '看面试流程和技术追问' => ['看面試流程和技術追問', 'Interview rounds and follow-up questions'],
+        '从投简历到谈薪' => ['從投履歷到談薪', 'From résumés to salary negotiations'],
+        '暂无译文的案例将以简体中文展示。' => ['尚未翻譯的案例會以簡體中文顯示。', 'Guides without a translation open in Simplified Chinese.'],
+        '按公司找面经' => ['依公司找面試經驗', 'Browse by company'],
+        '查看服务与价格' => ['查看服務與價格', 'View services and pricing'],
+        '添加时请注明目标岗位、面试轮次和时间。' => ['聯絡時請註明目標職缺、面試階段與時間。', 'Include your target role, interview stage and date.'],
         '正文' => ['內文', 'Article'],
         '目录' => ['目錄', 'Contents'],
         '文章目录' => ['文章目錄', 'In this article'],
@@ -106,6 +124,14 @@ function interviewshow_home_url() {
     return function_exists('pll_home_url') && pll_current_language() ? pll_home_url() : home_url('/');
 }
 
+// The translated homepage often mentions the company but is never an interview case.
+add_action('pre_get_posts', static function ($query) {
+    if (is_admin() || !$query->is_main_query() || !$query->is_search() || $query->is_feed()
+        || $query->get('post_type') || $query->get('post__in') || wp_is_json_request()) return;
+    $front = (int) get_option('page_on_front');
+    if ($front) $query->set('post__not_in', array_merge((array) $query->get('post__not_in'), [$front]));
+});
+
 // Native page slugs differ from the public Permalink Manager URLs.
 function interviewshow_source_page($route) {
     $slugs = ['services' => '服务介绍', 'contactus' => '联系我们', 'privacypolicy' => '隐私政策'];
@@ -132,12 +158,11 @@ function interviewshow_page_url($route) {
     return home_url("/{$route}/");
 }
 
-function interviewshow_case_terms() {
-    $labels = ['oa' => 'OA 笔试', 'vo' => 'VO 面试', 'guide' => '求职指南'];
+function interviewshow_case_sources() {
     // Find the original terms even when the current language filters term queries.
     $terms = get_terms([
         'taxonomy' => 'category',
-        'slug' => array_keys($labels),
+        'slug' => ['oa', 'vo', 'guide'],
         'lang' => '',
         'get' => 'all',
         'orderby' => 'none',
@@ -145,7 +170,12 @@ function interviewshow_case_terms() {
         'suppress_filter' => true,
     ]);
     if (is_wp_error($terms)) return [];
-    $sources = wp_list_pluck($terms, 'term_id', 'slug');
+    return wp_list_pluck($terms, 'term_id', 'slug');
+}
+
+function interviewshow_case_terms() {
+    $labels = ['oa' => 'OA 笔试', 'vo' => 'VO 面试', 'guide' => '求职指南'];
+    $sources = interviewshow_case_sources();
     $categories = [];
     foreach ($labels as $slug => $label) {
         if (empty($sources[$slug])) continue;

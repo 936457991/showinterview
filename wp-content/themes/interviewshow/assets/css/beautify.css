@@ -551,3 +551,102 @@ a { text-underline-offset: .2em; }
 @media (max-width: 359px) {
   .show-languages summary svg { display: none; }
 }
+
+/* Shared navigation, footer and utility pages */
+body.show-menu-open { overflow: hidden; }
+#mobile-menu .menus { overscroll-behavior: contain; }
+#mobile-menu :focus-visible, .show-paths a:focus-visible, .show-faq summary:focus-visible,
+.show-actions a:focus-visible { outline: 2px solid var(--pk-c-primary); outline-offset: 3px; }
+#footer .footer-aid-copy, .show-not-found p {
+  word-break: normal;
+  overflow-wrap: break-word;
+  text-wrap: balance;
+}
+.show-privacy .entry-content { max-width: 46em; }
+.show-privacy .entry-content a { overflow-wrap: anywhere; text-decoration: underline; }
+#content.show-not-found {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  min-height: max(400px, calc(100svh - 280px));
+  padding-block: clamp(44px, 7vw, 104px);
+  text-align: center;
+}
+.show-not-found .show-kicker { font: 700 20px/1.4 ui-monospace, monospace; letter-spacing: .12em; }
+.show-not-found h1 { font-size: clamp(30px,5vw,56px); font-weight: 800; letter-spacing: -.04em; margin: 12px 0; }
+.show-not-found p { color: var(--show-copy); margin: 0 0 24px; }
+.show-not-found .show-search { width: min(100%, 460px); }
+.show-not-found .show-actions { justify-content: center; }
+
+/* The three routes share the reading column and the generated page outline. */
+#post-main .show-paths { margin-bottom: clamp(32px, 4vw, 56px); }
+#post-main .show-paths h2 { margin-top: 0; }
+.show-path-list {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  border-block: 1px solid var(--pk-c-border);
+}
+#post-main .show-path-list a {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-content: start;
+  gap: 5px 10px;
+  padding: 22px 16px;
+  color: var(--pk-c-font);
+  line-height: 1.5;
+  text-decoration: none;
+  word-break: normal;
+}
+.show-path-list a + a { border-inline-start: 1px solid var(--pk-c-border); }
+#post-main .show-path-list a:is(:hover,:focus-visible) { background: var(--show-tint); }
+#post-main .show-path-list strong { color: var(--pk-c-font); font-size: 18px; font-weight: 710; }
+.show-path-list span { grid-column: 1; font-size: 14px; color: var(--show-copy); }
+.show-path-list [aria-hidden] {
+  grid-area: 1 / 2 / 3;
+  align-self: center;
+  font-size: 22px;
+  color: var(--pk-c-primary);
+}
+.show-path-links, .show-path-links nav { display: flex; align-items: center; gap: 0 18px; flex-wrap: wrap; }
+.show-path-links { justify-content: space-between; margin-top: 6px; }
+#post-main .show-path-links a {
+  display: inline-flex;
+  gap: 10px;
+  align-items: center;
+  min-height: 44px;
+  color: var(--pk-c-primary);
+  font-size: 15px;
+  font-weight: 650;
+}
+#page #post-main .show-path-links nav a { font-weight: 550; font-size: 14px; color: var(--show-copy); }
+#page #post-main .show-path-links nav a:hover { color: var(--pk-c-primary); }
+.show-paths small { color: var(--pk-c-sub); font-size: 14px; }
+.show-faq { border-bottom: 1px solid var(--pk-c-border); }
+.show-faq + p { padding-top: 1.5em; }
+.show-faq summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 18px 0;
+  list-style: none;
+  cursor: pointer;
+  font-size: clamp(16px, 1.3vw, 18px);
+  line-height: 1.55;
+  color: var(--pk-c-font);
+  font-weight: 650;
+  word-break: normal;
+}
+.show-faq summary::-webkit-details-marker { display: none; }
+.show-faq summary::after { content: "+"; color: var(--pk-c-primary); font: 500 24px/1 sans-serif; }
+.show-faq[open] summary::after { content: "−"; }
+.show-faq summary:is(:hover,:focus-visible) { color: var(--pk-c-primary); }
+#page #post-main .show-home-contact a { color: #191813; text-decoration: none; text-align: center; }
+@media (max-width: 767.98px) {
+  .show-path-list { grid-template-columns: 1fr; border-top: 0; }
+  #post-main .show-path-list a { padding: 15px 2px; }
+  .show-path-list a + a { border-inline-start: 0; border-top: 1px solid var(--pk-c-border); }
+  #post-main .show-paths h2 { margin-bottom: 4px; }
+  .show-path-links { align-items: flex-start; flex-direction: column; }
+}
