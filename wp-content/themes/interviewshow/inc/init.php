@@ -362,7 +362,7 @@ function pk_init_register_assets()
     // Cache-busting for custom assets: bump this suffix when you update custom CSS/JS.
     // (User-requested: do NOT use filemtime())
     // Bump this suffix to bust caches when you update custom CSS/JS.
-    $pk_custom_assets_ver = PUOCK_CUR_VER_STR . '.42';
+    $pk_custom_assets_ver = PUOCK_CUR_VER_STR . '.43';
     // Small, safe UI overrides (modern typography + cards/buttons)
     wp_enqueue_style('puock-beautify', $pk_theme_uri . '/assets/css/beautify.css', ['puock'], $pk_custom_assets_ver);
     // Add a bit of color (optional)
