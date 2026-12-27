@@ -1,8 +1,8 @@
-/* The intro and links use the same Page fields as the comparison rows. */
 .show-services .svcA {
     --aa:var(--pk-c-font);
     --or:var(--show-button);
     --ln:var(--pk-c-border);
+    --card-bg:color-mix(in srgb,var(--pk-bg-box) 50%,#fff 50%);
     color:var(--aa);
 }
 .show-services .svcA .ahero {
@@ -43,10 +43,7 @@
     font:600 12px/1.25 ui-monospace,monospace; letter-spacing:.12em;
 }
 
-/* Compare the costs on a shared baseline, then open each description in document flow. */
 .show-services .svcA .agroup {
-    max-width:1020px;
-    margin-inline:auto;
     border-top:1px solid var(--aa);
     padding-top:32px;
     scroll-margin-top:104px;
@@ -63,49 +60,95 @@
 }
 .show-services .toggleAll::after { content:"↓" / ""; margin-left:7px; }
 .show-services .toggleAll[aria-expanded="true"]::after { content:"↑" / ""; }
-.show-services .svcA .abox { border-bottom:1px solid var(--ln); }
-.show-services .svcRow {
-    display:grid; align-items:center; grid-template-columns:minmax(0,1fr) minmax(0,3fr) minmax(0,1fr);
-    column-gap:clamp(16px,1.7vw,24px); padding:16px 3px;
+.show-services .svcA .acards {
+    --card-pad:clamp(18px,1.82vw,27px);
+    display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:20px;
 }
-.show-services .svcRow h2 {
-    margin:0; font-weight:740; font-size:clamp(18px,1.5vw,21px);
-    letter-spacing:-.02em; line-height:1.45; text-align:left; word-break:normal;
+.show-services .svcA .abox { display:flex; flex-direction:column; min-width:0; }
+.show-services .svcA .svcCard, .show-services .svcA .abox .svcCopy {
+    padding:var(--card-pad); border:1px solid var(--ln); border-radius:16px;
+    background:var(--card-bg); min-width:0; color:inherit;
 }
-.show-services .svcA .svcRow .cost { grid-column:3; justify-self:end; text-align:right; max-width:100%; }
-.show-services .svcA .svcRow .cost b { white-space:normal; font-size:clamp(19px,1.7vw,24px); line-height:1.25; }
-.show-services .svcScene { grid-row:1; grid-column:2; min-width:0; }
-.show-services .svcA .svcScene p { font-size:16px; text-wrap:pretty; }
-.show-services .svcLinks { display:flex; align-items:center; gap:0 18px; flex-wrap:wrap; }
+.show-services .svcCard { display:flex; flex:1; flex-direction:column; }
+.show-services .svcA .svcCard:is(:hover,:focus-within) { border-color:var(--or); }
+.show-services .atop {
+    display:flex; align-items:center; justify-content:space-between; gap:10px; margin-bottom:18px;
+}
+.show-services .asign {
+    display:grid; place-items:center; width:58px; height:54px; flex:none;
+    border-radius:47% 50% 49% 44%; transform:rotate(-5deg);
+}
+.show-services .svcA .atop .cost { margin-left:auto; text-align:right; min-width:0; }
+.show-services .svcA .atop .cost b { font-size:27px; white-space:normal; overflow-wrap:anywhere; }
+.show-services .svcA .atop .nonum b { font-size:17px; }
+.show-services .svcCard h2 {
+    margin:0 0 10px; font-weight:740; font-size:clamp(18px,1.46vw,21px);
+    letter-spacing:-.02em; line-height:1.42; text-wrap:pretty;
+}
+.show-services .svcA .svcCard > p { font-size:15px; text-wrap:pretty; }
+.show-services .svcCard > p a { color:var(--rust); text-decoration:underline; text-underline-offset:3px; }
+.show-services .svcLinks {
+    display:flex; align-items:center; flex-wrap:wrap; gap:4px 10px; margin-top:auto; padding-top:20px;
+}
 .show-services .svcLinks :is(button,a) {
-    display:inline-flex; align-items:center; gap:7px; background:none; border:0; padding:0;
+    flex:auto; display:inline-flex; align-items:center; justify-content:center; gap:6px;
     font-size:14px; color:#a33913; min-height:44px; line-height:1.45; font-weight:650;
-    word-break:normal; text-align:left;
+    word-break:normal;
 }
-.show-services .svcLinks .svcToggle { color:var(--aa); }
-.show-services .svcLinks :is(button,a):hover > :not([aria-hidden]),
+.show-services .svcLinks .svcToggle {
+    display:inline-grid; grid-template-columns:auto 18px;
+    color:var(--aa); background:transparent; padding:7px 8px;
+    border:1px solid #bfbfbf; border-radius:10px;
+}
+.show-services .svcLinks .svcToggle:is(:hover,[aria-expanded="true"]) { border-color:var(--aa); }
 .show-services .svcLinks a:hover,
 .show-services .svcA .toggleAll:hover,
 .show-services .aread:hover span:last-child { text-decoration:underline; text-underline-offset:4px; }
+/* Reserve space for the longer label so toggling never moves the contact link. */
+.show-services .svcToggle :is(.see-more,.see-less) { grid-area:1/1; }
 .show-services .svcToggle[aria-expanded="true"] .see-more,
-.show-services .svcToggle[aria-expanded="false"] .see-less { display:none; }
-.show-services .svcToggle[aria-expanded="true"] [aria-hidden] { transform:rotate(180deg); }
-.show-services .svcA .abox .svcCopy {
-    margin:0 0 20px; padding:clamp(16px,2.2vw,28px);
-    border-left:3px solid var(--show-button); background:var(--pk-bg-box);
+.show-services .svcToggle[aria-expanded="false"] .see-less { visibility:hidden; }
+.show-services .svcToggle[aria-expanded="true"] svg { transform:rotate(180deg); }
+.show-services .svcA .abox .svcCopy { width:100%; margin-top:14px; align-self:start; }
+.show-services .svcCard:has(.svcToggle[aria-expanded="true"]) { position:relative; }
+.show-services .svcCard:has(.svcToggle[aria-expanded="true"])::after {
+    content:""; position:absolute; left:50%; bottom:-16px; width:14px; height:14px;
+    transform:translate(-50%,50%) rotate(45deg); background:var(--card-bg);
+    border:solid var(--ln); border-width:1px 0 0 1px;
 }
-.show-services .svcDescription { max-width:52rem; }
+.show-services .svcDescription { max-width:52rem; margin-inline:auto; }
 .show-services .svcDescription h3 { margin:0 0 10px; font-size:18px; font-weight:700; line-height:1.5; }
 .show-services .svcDescription > :last-child { margin-bottom:0; }
 .show-services .svcA .aread {
-    display:flex; flex-wrap:wrap; gap:8px 24px; justify-content:space-between;
-    align-items:baseline; color:var(--aa); padding:24px 0; border-bottom:1px solid var(--ln);
+    background:var(--show-tint); gap:26px; justify-content:space-between; text-decoration:none;
 }
-.show-services .aread strong { font-size:18px; margin-right:auto; }
-.show-services .aread span { font-size:14px; color:#a33913; font-weight:640; }
-@media (max-width:960px) {
+.show-services .aread strong {
+    font-size:clamp(26px,2.4vw,34px); line-height:1.35; letter-spacing:-.04em; text-wrap:balance;
+}
+.show-services .aread span { font-size:15px; font-weight:620; }
+
+/* Align each row of cards independently of the descriptions beneath it. */
+@supports (grid-template-rows:subgrid) and (width:100cqi) {
+    .show-services .acards { container-type:inline-size; }
+    .show-services .svcA .abox {
+        display:grid; grid-row:span 2; grid-template-rows:subgrid; row-gap:0;
+        grid-template-columns:minmax(0,1fr);
+    }
+    .show-services .acards.single-open .svcCopy { width:100cqi; justify-self:start; }
+    @media (width > 959px) {
+        .show-services .single-open .abox:nth-child(3n+2) .svcCopy { justify-self:center; }
+        .show-services .single-open .abox:nth-child(3n) .svcCopy { justify-self:end; }
+    }
+    @media (580px < width <= 959px) {
+        .show-services .single-open .abox:nth-child(even) .svcCopy { justify-self:end; }
+    }
+}
+@media (min-width:960px) and (max-width:1100px) {
+    .show-services .svcA .acards { gap:14px; --card-pad:18px; }
+}
+@media (max-width:959px) {
     .show-services .svcA .aArt { aspect-ratio:4/3; }
-    .show-services .svcRow { grid-template-columns:minmax(0,1fr) minmax(0,2.2fr) minmax(0,.92fr); }
+    .show-services .svcA .acards { grid-template-columns:repeat(2,minmax(0,1fr)); gap:16px; --card-pad:20px; }
 }
 @media (max-width:740px) {
     .show-services .svcA .ahero { grid-template-columns:minmax(0,1fr); padding:3px 0 4px; }
@@ -118,14 +161,15 @@
     .show-services .svcA .act > * { min-height:46px; font-size:14px; gap:7px; }
     .show-services .svcA .agroup { padding-top:22px; scroll-margin-top:78px; }
     .show-services .svcA .asub button { font-size:14px; }
-    .show-services .svcRow {
-        grid-template-columns:minmax(0,1fr) fit-content(45%); align-items:baseline;
-        gap:9px 12px; padding:19px 0 8px;
-    }
-    .show-services .svcA .svcRow .cost { grid-column:2; }
-    .show-services .svcScene { grid-row:2; grid-column:1/-1; }
-    .show-services .svcA .svcScene p { font-size:15px; }
-    .show-services .svcA .aread { flex-direction:column; gap:5px; }
+    .show-services .svcA .acards { gap:13px; --card-pad:18px; }
+    .show-services .atop { margin-bottom:13px; }
+    .show-services .asign { width:46px; height:43px; }
+    .show-services .asign svg { width:30px; }
+    .show-services .svcA .atop .cost:not(.nonum) b { font-size:23px; }
+    .show-services .svcLinks { padding-top:12px; }
+}
+@media (max-width:580px) {
+    .show-services .svcA .acards { grid-template-columns:minmax(0,1fr); }
 }
 @media (max-width: 419px) {
     .show-services .svcA .act:lang(en) { flex-direction:column; gap:12px; }

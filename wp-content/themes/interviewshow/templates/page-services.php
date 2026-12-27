@@ -3,6 +3,7 @@ $source = $args['source'];
 $workbook = $args['layout'] === 'b';
 $items = $source['items'];
 $copy = array_map('esc_html', $source['copy']);
+$icons = $workbook ? [] : include __DIR__ . '/services-icons.php';
 $contact_url = interviewshow_page_url('contactus');
 $blog_url = get_permalink((int) get_option('page_for_posts')) ?: interviewshow_page_url('blog');
 $wechat = interviewshow_contact_wechat();
@@ -56,21 +57,26 @@ $wechat = interviewshow_contact_wechat();
                     $panel = 'service-info-' . $i;
                     ?>
                     <article class="abox" aria-labelledby="service-name-<?php echo $i; ?>">
-                        <div class="svcRow">
+                        <div class="svcCard">
+                            <div class="atop">
+                                <?php echo $icons[$i] ?? ''; ?>
+                                <?php if ($price !== ''): ?>
+                                    <span class="cost<?php echo $price === interviewshow_text('详谈') ? ' nonum' : ''; ?>">
+                                        <b><?php echo esc_html($from ? substr($price, 0, -strlen(' 起')) : $price); ?><?php if ($from): ?> <i>起</i><?php endif; ?></b>
+                                    </span>
+                                <?php endif; ?>
+                            </div>
                             <h2 id="service-name-<?php echo $i; ?>"><?php echo esc_html($name); ?></h2>
-                            <span class="cost"><b><?php echo esc_html($from ? substr($price, 0, -strlen(' 起')) : $price); ?><?php if ($from): ?> <i>起</i><?php endif; ?></b></span>
-                            <div class="svcScene">
-                                <?php echo $focus ? '<p>' . esc_html($focus) . '</p>' : $item['intro']; ?>
-                                <div class="svcLinks">
-                                    <?php if ($showTitle || $details): ?>
-                                        <button type="button" class="svcToggle" aria-controls="<?php echo esc_attr($panel); ?>" aria-expanded="true" hidden>
-                                            <span class="see-more"><?php echo $copy['展开单项']; ?></span><span class="see-less"><?php echo $copy['收起单项']; ?></span>
-                                            <span class="detail-name"><?php echo esc_html($name); ?></span>
-                                            <span aria-hidden="true">↓</span>
-                                        </button>
-                                    <?php endif; ?>
-                                    <a class="service-ask" href="<?php echo esc_url($contact_url); ?>" data-consult="<?php echo esc_attr($name); ?>"><?php echo $copy['单项咨询']; ?><span class="detail-name"><?php echo esc_html($name); ?></span><span aria-hidden="true">↗</span></a>
-                                </div>
+                            <?php echo $focus ? '<p>' . esc_html($focus) . '</p>' : $item['intro']; ?>
+                            <div class="svcLinks">
+                                <?php if ($showTitle || $details): ?>
+                                    <button type="button" class="svcToggle" aria-controls="<?php echo esc_attr($panel); ?>" aria-expanded="true" hidden>
+                                        <span class="see-more"><?php echo $copy['展开单项']; ?></span><span class="see-less"><?php echo $copy['收起单项']; ?></span>
+                                        <span class="detail-name"><?php echo esc_html($name); ?></span>
+                                        <svg aria-hidden="true" viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m4.5 7.5 5.5 5.5 5.5-5.5"/></svg>
+                                    </button>
+                                <?php endif; ?>
+                                <a class="service-ask" href="<?php echo esc_url($contact_url); ?>" data-consult="<?php echo esc_attr($name); ?>"><?php echo $copy['单项咨询']; ?><span class="detail-name"><?php echo esc_html($name); ?></span><span aria-hidden="true">↗</span></a>
                             </div>
                         </div>
                         <?php if ($showTitle || $details): ?>
@@ -119,7 +125,9 @@ $wechat = interviewshow_contact_wechat();
                 </article>
             <?php endforeach; ?>
             <?php if (!$workbook): ?>
-                <a href="<?php echo esc_url($blog_url); ?>" class="aread"><span><?php echo $copy['案例栏目']; ?> ↗</span><strong><?php echo $copy['案例标题']; ?></strong><span><?php echo $copy['案例按钮']; ?> →</span></a>
+                <div class="abox">
+                    <a href="<?php echo esc_url($blog_url); ?>" class="svcCard aread"><span><?php echo $copy['案例栏目']; ?> ↗</span><strong><?php echo $copy['案例标题']; ?></strong><span><?php echo $copy['案例按钮']; ?> →</span></a>
+                </div>
             <?php endif; ?>
         </div>
         <div class="endnote">

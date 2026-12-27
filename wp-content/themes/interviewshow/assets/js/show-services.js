@@ -5,13 +5,16 @@
     const toggle = page.querySelector('.toggleAll');
     const buttons = [...page.querySelectorAll('.svcToggle')];
     if (toggle && buttons.length) {
+        const grid = page.querySelector('.acards');
         const expanded = button => button.getAttribute('aria-expanded') === 'true';
         const update = (button, open) => {
             document.getElementById(button.getAttribute('aria-controls')).hidden = !open;
             button.setAttribute('aria-expanded', String(open));
         };
         const sync = () => {
-            const open = buttons.every(expanded);
+            const count = buttons.filter(expanded).length;
+            const open = count === buttons.length;
+            grid.classList.toggle('single-open', count === 1);
             toggle.textContent = open ? toggle.dataset.collapse : toggle.dataset.expand;
             toggle.setAttribute('aria-expanded', String(open));
         };
