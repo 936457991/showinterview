@@ -51,7 +51,7 @@ $wechat = interviewshow_contact_wechat();
                 $title = esc_html($item['title']);
                 $name = $item['name'] ?: $item['title'];
                 if (!$workbook):
-                    $focus = $item['focus'] ?? interviewshow_service_focus($name);
+                    $focus = $item['focus'] ?? '';
                     $details = ($focus ? $item['intro'] : '') . $item['body'];
                     $showTitle = $name !== $item['title'];
                     $panel = 'service-info-' . $i;

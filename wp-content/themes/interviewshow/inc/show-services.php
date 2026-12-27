@@ -97,34 +97,6 @@ add_action('enqueue_block_editor_assets', function () {
     ], JSON_HEX_TAG | JSON_HEX_AMP) . ';', 'before');
 });
 
-// A Page paragraph prefixed with 场景 / 情境 / Focus overrides these concise
-// comparisons. Match names, not positions, so reordering sections is safe.
-function interviewshow_service_focus($name) {
-    $focus = [
-        'VO 面试辅导' => '行为面试、编程与项目深挖，练习组织回答和应对追问。',
-        '高阶面试辅助' => '面向 Senior / Staff 岗位，重点练习系统设计与技术决策。',
-        'OA 笔试辅导' => '针对 HackerRank、CodeSignal 等平台，练习题型与时间分配。',
-        '全套 Offer 服务' => '从笔试准备到面试练习与薪资谈判，按阶段安排。',
-        '单项辅导' => '模拟面试、简历修改、算法训练或一对一答疑。',
-        'VO 面試輔導' => '練習行為面試、程式設計與專案說明，熟悉如何回應追問。',
-        '進階面試輔導' => '針對 Senior 與 Staff 職缺，練習系統設計與技術決策。',
-        'OA 筆試輔導' => '熟悉 HackerRank、CodeSignal 的題型與時間分配。',
-        '全套 Offer 服務' => '從線上測驗、各輪面試到薪資協商，分階段準備。',
-        '單項輔導' => '模擬面試、履歷修改、演算法練習或一對一諮詢。',
-        'VO coaching' => 'Practice coding, behavioral questions and project follow-ups.',
-        'Advanced interview coaching' => 'Explain system design trade-offs in Senior and Staff interviews.',
-        'OA coaching' => 'Practice timed problems on HackerRank and CodeSignal.',
-        'Full package' => 'Prepare for each step from assessments to salary negotiation.',
-        'Individual sessions' => 'Choose a mock interview, résumé review or coding session.',
-    ];
-    $alias = [
-        '高阶面试辅导' => '高阶面试辅助', '高階面試輔導' => '進階面試輔導', '完整求職輔導' => '全套 Offer 服務',
-        'Technical interviews' => 'VO coaching', 'Senior interviews' => 'Advanced interview coaching',
-        'Online assessments' => 'OA coaching', 'Full coaching package' => 'Full package',
-    ];
-    return $focus[$alias[$name] ?? $name] ?? '';
-}
-
 // Normalize only the old calls to action while keeping the Page's URL and link attributes.
 function interviewshow_service_link_labels($html) {
     $labels = [
