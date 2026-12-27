@@ -2,7 +2,7 @@
 /**
  * Plugin Name: Interview Show 文章翻译工作簿
  * Description: 导出待翻译文章，校验并发布关联的英文和台湾繁体译文。
- * Version: 1.4.1
+ * Version: 1.5.0
  * Requires at least: 6.9
  * Requires PHP: 7.4
  */
@@ -489,3 +489,8 @@ add_action( 'wp_ajax_interviewshow_translate_article', static function () {
 		wp_send_json_error( $e->getMessage() );
 	}
 } );
+
+// Keep the workbook usable while an incremental deployment is copying the API.
+if ( is_readable( __DIR__ . '/translation-api.php' ) ) {
+	require_once __DIR__ . '/translation-api.php';
+}

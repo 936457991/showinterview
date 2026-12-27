@@ -42,3 +42,13 @@ python3 tools/check-polylang.py /category/oa/ /oa/coinbase-swe-intern-oa/
 第一条检查五个核心页面。第二条示范检查已翻译的分类与文章，请选用副本内已关联三语的简体路径。脚本只访问本机，对比每一组页面的 HTML 语言、canonical、双向 hreflang 和页头菜单。
 
 另行检查未翻译文章没有错误的切换入口，英文搜索结果仍在 `/en/` 下，`/price/` 与 `/contact_us/` 分别 301 到 `/services/` 与 `/contactus/`。上线前复查实际数据库中的文章、分页、站点地图和缓存。
+
+## 文章自动补译
+
+Interview Show 的「文章翻译工作簿」插件同时提供专用的 HTTPS 接口。Codex 本机定时任务读取待译文章，翻译后调用同一插件保存并发布。站点不会在每次浏览页面时执行翻译。
+
+- 按发布时间从新到旧列出所有未加密码的已发布简体文章。已有 Polylang 关联的语言包含草稿，均不覆盖。页面、未发布原文和其他语言的原文不进入队列。
+- 在本机项目根目录运行 `python3 tools/interviewshow_translation.py queue` 查询。用 `source ID` 获取原文 JSON，在临时目录准备译文 JSON。只填写 missing 中的语言，使用 en 和 zh_tw 为顶层键。各语言对象的键与 text 一致，包括存在的 SEO 片段。按 reference 理解上下文，保留全部 ⟦数字⟧ 占位符及顺序。
+- 使用 `check 原文.json 译文.json` 在本机校验。仅 `publish 原文.json 译文.json` 会发布。接口在导入锁内复核原文版本与缺失语言。超时或部分成功时，先重新获取 source，核对已发布版本，再只补缺少的语言。
+- 客户端从当前用户的私有配置目录读取本站专用随机密钥。密钥文件为 ~/.config/interviewshow/translation.key，权限 0600。仓库内 key-digest.php 只保存摘要。禁止把原始密钥、请求头或含凭据的日志放进仓库、任务提示词或聊天。
+- 轮换密钥时先暂停任务，用新的随机值生成对应摘要并部署。替换本机密钥，核实 queue 与 source 能正常读取后再恢复。服务器端移除摘要文件即可停用 API 授权，后台工作簿仍可使用。
