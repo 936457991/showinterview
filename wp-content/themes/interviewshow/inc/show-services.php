@@ -2,7 +2,7 @@
 // Permalink Manager gives this page an English URL while WordPress keeps a Chinese post_name.
 function interviewshow_service_layout() {
     if (!is_page() || is_front_page() || post_password_required() ||
-        untrailingslashit(get_permalink(get_queried_object_id())) !== untrailingslashit(home_url('/services/'))) {
+        !interviewshow_is_page(get_queried_object_id(), 'services')) {
         return '';
     }
 
@@ -21,7 +21,13 @@ function interviewshow_service_defaults($id) {
         'single' => ['单项辅导', '$199 起'],
     ];
     $items = [];
+    $locale = function_exists('pll_get_post_language') ? pll_get_post_language($id, 'locale') : '';
     foreach ($defaults as $key => [$name, $price]) {
+        $name = interviewshow_text($name, $id);
+        $price = interviewshow_text($price, $id);
+        if (str_starts_with((string) $locale, 'en_') && str_ends_with($price, ' 起')) {
+            $price = 'From ' . substr($price, 0, -strlen(' 起'));
+        }
         $item = compact('name', 'price');
         foreach (['name', 'price', 'intro', 'body', 'terms'] as $field) {
             $value = get_post_meta($id, "show_{$key}_{$field}", true);
@@ -34,8 +40,8 @@ function interviewshow_service_defaults($id) {
     return $items;
 }
 
-function interviewshow_service_copy() {
-    return [
+function interviewshow_service_copy($id) {
+    $copy = [
         '页首小标题' => '北美技术面试',
         '英文标识' => 'INTERVIEW SHOW',
         '页首说明' => '从第一场笔试到系统设计面试，和导师一起拆解题目、比较方案，练习怎样回答追问。',
@@ -59,6 +65,7 @@ function interviewshow_service_copy() {
         '复制按钮' => '复制微信号',
         '联系方式按钮' => '更多联系方式',
     ];
+    return array_map(static fn($label) => interviewshow_text($label, $id), $copy);
 }
 
 function interviewshow_service_links() {
@@ -68,7 +75,7 @@ function interviewshow_service_links() {
 add_action('enqueue_block_editor_assets', function () {
     global $post;
     if (!$post || $post->post_type !== 'page' ||
-        untrailingslashit(get_permalink($post)) !== untrailingslashit(home_url('/services/'))) {
+        !interviewshow_is_page($post->ID, 'services')) {
         return;
     }
 
@@ -79,10 +86,12 @@ add_action('enqueue_block_editor_assets', function () {
     wp_enqueue_script('show-services-editor', get_template_directory_uri() . $file,
         ['wp-blocks', 'wp-block-editor', 'wp-components', 'wp-data', 'wp-dom-ready', 'wp-element', 'wp-editor', 'wp-notices'],
         filemtime(get_template_directory() . $file), true);
+    $locale = function_exists('pll_get_post_language') ? pll_get_post_language($post->ID, 'locale') : '';
     wp_add_inline_script('show-services-editor', 'const showServicePage = ' . wp_json_encode([
         'id' => $post->ID,
+        'prefixes' => ['zh_TW' => ['簡稱：', '價格：'], 'en_US' => ['Short name: ', 'Price: ']][$locale] ?? ['简称：', '价格：'],
         'defaults' => interviewshow_service_defaults($post->ID),
-        'copy' => interviewshow_service_copy(),
+        'copy' => interviewshow_service_copy($post->ID),
         'links' => interviewshow_service_links(),
     ], JSON_HEX_TAG | JSON_HEX_AMP) . ';', 'before');
 });
@@ -90,7 +99,7 @@ add_action('enqueue_block_editor_assets', function () {
 // Each H2 starts a card. Keep lists, quotes and their inner blocks intact.
 function interviewshow_service_content($id) {
     $blocks = parse_blocks(get_post_field('post_content', $id, 'raw'));
-    $copy = interviewshow_service_copy();
+    $copy = interviewshow_service_copy($id);
     $links = interviewshow_service_links();
     $migrated = false;
     $headings = 0;
@@ -137,8 +146,8 @@ function interviewshow_service_content($id) {
         }
 
         $paragraph = $type === 'core/paragraph';
-        if ($paragraph && $i >= 0 && preg_match('/^(价格|简称)\s*[:：]\s*(.*)$/us', $text, $match)) {
-            $items[$i][$match[1] === '价格' ? 'price' : 'name'] = trim($match[2]);
+        if ($paragraph && $i >= 0 && preg_match('/^(?:(价格|價格|Price)|简称|簡稱|Short name)\s*[:：]\s*(.*)$/ius', $text, $match)) {
+            $items[$i][$match[1] !== '' ? 'price' : 'name'] = trim($match[2]);
             continue;
         }
         if ($paragraph && $text === '' && !str_contains($block['innerHTML'], '<img')) {
@@ -155,7 +164,7 @@ function interviewshow_service_content($id) {
             if (!$migrated && is_string($href) && isset($links[$href])) {
                 $tags->set_attribute('href', $links[$href]);
             }
-            if ($index === $last && $paragraph && in_array($href, [home_url('/contact_us/'), home_url('/contactus/')], true)) {
+            if ($index === $last && $paragraph && in_array($href, [home_url('/contact_us/'), home_url('/contactus/'), interviewshow_page_url('contactus')], true)) {
                 $contact = true;
             }
         }
@@ -175,10 +184,16 @@ function interviewshow_service_content($id) {
 
 // Read the public WeChat ID from the contact page. Never copy the contact page's private content.
 function interviewshow_contact_wechat() {
-    $contact = get_page_by_path('联系我们');
+    $contact = interviewshow_source_page('contactus');
+    if ($contact && function_exists('pll_get_post') && pll_current_language()) {
+        $translated_id = pll_get_post($contact->ID);
+        if ($translated_id && get_post_status($translated_id) === 'publish') {
+            $contact = get_post($translated_id);
+        }
+    }
     if (!$contact || $contact->post_status !== 'publish' || $contact->post_password !== '') {
         return '';
     }
     $text = html_entity_decode(wp_strip_all_tags($contact->post_content), ENT_QUOTES | ENT_HTML5, 'UTF-8');
-    return preg_match('/(?:Wechat|微信)\s*[:：]\s*([a-zA-Z0-9_-]{4,32})/iu', $text, $match) ? $match[1] : '';
+    return preg_match('/(?:WeChat(?: ID)?|微信(?:号|帳號)?)\s*[:：]\s*([a-zA-Z0-9_-]{4,32})/iu', $text, $match) ? $match[1] : '';
 }

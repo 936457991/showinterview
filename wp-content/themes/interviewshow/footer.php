@@ -2,7 +2,7 @@
 <!--返回顶部和底部-->
 <div id="rb-float-actions">
     <?php echo apply_filters('pk_rb_float_actions','') ?>
-    <button class="p-block search-modal-btn" type="button" title="<?php _e('搜索', PUOCK) ?>" aria-label="<?php _e('搜索', PUOCK) ?>">
+    <button class="p-block search-modal-btn" type="button" title="<?php echo esc_attr(interviewshow_text('搜索')); ?>" aria-label="<?php echo esc_attr(interviewshow_text('搜索')); ?>">
         <?php pk_svg_icon('search', 'pk-icon puock-text') ?>
     </button>
 </div>
@@ -10,10 +10,10 @@
     <div class="container">
         <div class="footer-aid-inner">
             <p class="footer-aid-copy">Copyright &copy; 2020-2026 Interview Show. All rights reserved.</p>
-            <nav class="footer-aid-links" aria-label="<?php esc_attr_e('页脚链接', PUOCK); ?>">
+            <nav class="footer-aid-links" aria-label="<?php echo esc_attr(interviewshow_text('页脚链接')); ?>">
                 <a href="https://github.com/programhelp-cs/interviewAid-service/tree/main" target="_blank" rel="nofollow noopener">GitHub</a>
                 <span class="footer-aid-divider" aria-hidden="true">|</span>
-                <a href="<?php echo esc_url(home_url('/privacypolicy/')); ?>">隐私政策</a>
+                <a href="<?php echo esc_url(interviewshow_page_url('privacypolicy')); ?>"><?php echo esc_html(interviewshow_text('隐私政策')); ?></a>
             </nav>
         </div>
     </div>

@@ -4,8 +4,8 @@ $workbook = $args['layout'] === 'b';
 $items = $source['items'];
 $copy = array_map('esc_html', $source['copy']);
 $icons = !$workbook && is_readable(__DIR__ . '/services-icons.php') ? include __DIR__ . '/services-icons.php' : [];
-$contact_url = home_url('/contactus/');
-$blog_url = get_permalink((int) get_option('page_for_posts')) ?: home_url('/blog/');
+$contact_url = interviewshow_page_url('contactus');
+$blog_url = get_permalink((int) get_option('page_for_posts')) ?: interviewshow_page_url('blog');
 $wechat = interviewshow_contact_wechat();
 ?>
 <main class="show-services" id="page-<?php the_ID(); ?>">
@@ -64,7 +64,7 @@ $wechat = interviewshow_contact_wechat();
                     <?php endif; ?>
                     <div class="<?php echo $workbook ? 'b-price' : 'atop'; ?>">
                         <?php echo $icons[$i] ?? ''; ?>
-                        <span class="cost<?php echo $price === '详谈' ? ' nonum' : ''; ?>">
+                        <span class="cost<?php echo $price === interviewshow_text('详谈') ? ' nonum' : ''; ?>">
                             <?php if ($i === 4): ?><small><?php echo esc_html($item['name']); ?></small><?php endif; ?>
                             <b><?php echo esc_html($from ? substr($price, 0, -strlen(' 起')) : $price); ?><?php if ($from): ?> <i>起</i><?php endif; ?></b>
                         </span>
@@ -121,7 +121,7 @@ $wechat = interviewshow_contact_wechat();
     <?php endif; ?>
 </div>
 <dialog id="svcContact" aria-labelledby="svcHeading">
-    <button class="svcX" type="button" aria-label="关闭">×</button>
+    <button class="svcX" type="button" aria-label="<?php echo esc_attr(interviewshow_text('关闭')); ?>">×</button>
     <div id="svcHeading"><?php echo $copy['弹窗标题']; ?></div>
     <p id="svcSubject"></p>
     <p><?php echo $copy['弹窗说明']; ?></p>

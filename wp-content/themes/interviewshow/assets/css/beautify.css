@@ -76,9 +76,9 @@ a { text-underline-offset: .2em; }
 #menus > ul > li.menu-current > a, #menus > ul > li > a:hover { color: var(--pk-c-primary); }
 #menus > ul > li::after { inset: auto 0 17px; width: 100%; height: 3px; transform: rotate(-2deg); background: var(--show-button); }
 #menus > ul > li:has(> a:not(.ww))::after,
-#menus > ul > li:has(> a[href$="/contactus/"])::after { display: none; }
-#menus > ul > li:has(> a[href$="/contactus/"]) { order: 2; margin-left: auto; }
-#menus > ul > li > a[href$="/contactus/"] {
+#menus > ul > li:has(> a:is([href$="/contactus/"],.show-contact-link))::after { display: none; }
+#menus > ul > li:has(> a:is([href$="/contactus/"],.show-contact-link)) { order: 2; margin-left: auto; }
+#menus > ul > li > a:is([href$="/contactus/"],.show-contact-link) {
   height: 42px;
   padding: 0 21px;
   background: var(--pk-c-font);
@@ -86,7 +86,7 @@ a { text-underline-offset: .2em; }
   border-radius: 24px;
   font-size: 15px;
 }
-#menus > ul > li > a[href$="/contactus/"]:hover, .show-actions .show-primary:hover { background: var(--show-button); color: #171613; }
+#menus > ul > li > a:is([href$="/contactus/"],.show-contact-link):hover, .show-actions .show-primary:hover { background: var(--show-button); color: #171613; }
 #menus ul .sub-menu { top: 100%; }
 #menus li:focus-within > .sub-menu { display: block; }
 #header .mobile-menus button {
@@ -145,6 +145,10 @@ a { text-underline-offset: .2em; }
   overflow-wrap: anywhere;
 }
 .show-copy h1 span { display: block; position: relative; width: fit-content; }
+.show-copy h1:lang(en) { font-size: clamp(28px, min(9vw, 5vw + 12px), 56px); text-wrap: balance; }
+@media (min-width: 768px) {
+  .show-copy h1:lang(en) { font-size: clamp(32px, 4vw, 56px); }
+}
 .show-copy h1 span::after {
   content: "";
   position: absolute;
@@ -514,4 +518,35 @@ a { text-underline-offset: .2em; }
   #page #breadcrumb .breadcrumb, #post #breadcrumb .breadcrumb { padding-inline: 0; }
   .show-art { width: min(100%, 420px); }
   .show-actions a { padding-inline: clamp(11px, 4vw, 22px); }
+}
+
+/* The language control is shared by the desktop and mobile headers. */
+#header .show-languages { position: relative; margin-inline-start: 18px; color: var(--pk-c-font); }
+.show-languages summary {
+  display: flex; align-items: center; gap: 6px; min-height: 44px; padding-inline: 4px;
+  font-size: 14px; font-weight: 600; cursor: pointer; list-style: none;
+}
+.show-languages summary::-webkit-details-marker { display: none; }
+.show-languages summary::after {
+  content: ""; width: 6px; height: 6px; margin: 0 2px 3px;
+  border: solid currentColor; border-width: 0 1.5px 1.5px 0; transform: rotate(45deg);
+}
+.show-languages[open] summary::after { margin-block: 3px 0; transform: rotate(225deg); }
+.show-languages > div {
+  position: absolute; inset-inline-end: 0; top: 100%; z-index: 1; min-width: 144px;
+  background: var(--pk-bg-body); border: 1px solid var(--pk-c-border); border-radius: 12px;
+  padding: 5px; box-shadow: 0 8px 24px #201e1c12;
+}
+.show-languages :is(a, span) {
+  display: flex; align-items: center; justify-content: space-between; min-height: 42px;
+  padding: 0 12px; font-size: 14px; border-radius: 7px; color: inherit; white-space: nowrap;
+}
+.show-languages a:is(:hover,:focus-visible) { background: var(--show-tint); text-decoration: none; }
+.show-languages span { font-weight: 650; color: var(--pk-c-primary); }
+.show-languages span::after { content: "✓"; }
+@media (max-width: 991.98px) {
+  #header .show-languages { margin-inline: auto 8px; }
+}
+@media (max-width: 359px) {
+  .show-languages summary svg { display: none; }
 }

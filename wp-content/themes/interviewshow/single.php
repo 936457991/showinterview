@@ -25,9 +25,9 @@
                                 <svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true">
                                     <path d="M2 4h2m3 0h11M2 10h2m3 0h11M2 16h2m3 0h11"/>
                                 </svg>
-                                文章目录 <span class="outline-count"></span>
+                                <?php echo esc_html(interviewshow_text('文章目录')); ?> <span class="outline-count"></span>
                             </summary>
-                            <nav class="toc-content" aria-label="文章目录"></nav>
+                            <nav class="toc-content" aria-label="<?php echo esc_attr(interviewshow_text('文章目录')); ?>"></nav>
                         </details>
                     <?php endif; ?>
                     <div class="options p-flex-sbc mt20">

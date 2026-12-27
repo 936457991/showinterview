@@ -390,7 +390,7 @@ function pk_breadcrumbs()
     $out = '<div id="breadcrumb" class="' . (pk_open_box_animated('animated fadeInUp', false)) . '">';
     $out .= '<nav aria-label="breadcrumb">';
     $out .= '<ol class="breadcrumb">';
-    $out .= '<li class="breadcrumb-item"><a class="a-link" href="' . home_url() . '">' . __('首页', PUOCK) . '</a></li>';
+    $out .= '<li class="breadcrumb-item"><a class="a-link" href="' . esc_url(interviewshow_home_url()) . '">' . esc_html(interviewshow_text('首页')) . '</a></li>';
     if (is_single() || is_category()) {
         $categorys = get_the_category();
         if (count($categorys) <= 0 && is_single()) {
@@ -409,7 +409,7 @@ function pk_breadcrumbs()
         $cats = str_replace("</a>", '</a></li>', $cats);
         $out .= $cats;
         if (is_single()) {
-            $out .= '<li class="breadcrumb-item active " aria-current="page">' . __('正文', PUOCK) . '</li>';
+            $out .= '<li class="breadcrumb-item active " aria-current="page">' . esc_html(interviewshow_text('正文')) . '</li>';
         } else if (is_category()) {
             $out .= '<li class="breadcrumb-item active " aria-current="page">' . __('文章列表', PUOCK) . '</li>';
         }

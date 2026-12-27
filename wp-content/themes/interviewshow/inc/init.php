@@ -1,5 +1,7 @@
 <?php
 
+require_once __DIR__ . '/show-languages.php';
+
 if (is_readable(__DIR__ . '/show-services.php')) {
     require_once __DIR__ . '/show-services.php';
 }
@@ -344,9 +346,12 @@ function pk_init_register_assets()
     // Cache-busting for custom assets: bump this suffix when you update custom CSS/JS.
     // (User-requested: do NOT use filemtime())
     // Bump this suffix to bust caches when you update custom CSS/JS.
-    $pk_custom_assets_ver = PUOCK_CUR_VER_STR . '.40';
+    $pk_custom_assets_ver = PUOCK_CUR_VER_STR . '.41';
     // Small, safe UI overrides (modern typography + cards/buttons)
     wp_enqueue_style('puock-beautify', $pk_theme_uri . '/assets/css/beautify.css', ['puock'], $pk_custom_assets_ver);
+    if (function_exists('pll_current_language') && pll_current_language()) {
+        wp_enqueue_script('show-languages', $pk_theme_uri . '/assets/js/show-languages.js', [], $pk_custom_assets_ver, true);
+    }
     // Add a bit of color (optional)
     if (pk_is_checked('style_colorful', true)) {
         wp_enqueue_style('puock-colorful', $pk_theme_uri . '/assets/css/colorful.css', ['puock-beautify'], $pk_custom_assets_ver);
@@ -354,16 +359,21 @@ function pk_init_register_assets()
 
     if (is_home() || is_archive() || is_search()) {
         wp_enqueue_style('show-blog', $pk_theme_uri . '/assets/css/show-blog.css', ['puock-beautify'], $pk_custom_assets_ver);
-        if (wp_get_environment_type() === 'local' && ((is_home() && !is_front_page()) || is_category(['oa', 'vo', 'guide']))) {
+        if (wp_get_environment_type() === 'local' && !function_exists('pll_current_language') && ((is_home() && !is_front_page()) || is_category(['oa', 'vo', 'guide']))) {
             wp_enqueue_style('show-blog-preview', $pk_theme_uri . '/assets/css/show-blog-preview.css', ['show-blog'], $pk_custom_assets_ver);
             wp_enqueue_script('show-blog-preview', $pk_theme_uri . '/assets/js/show-blog-preview.js', [], $pk_custom_assets_ver, true);
         }
     }
     $layout = function_exists('interviewshow_service_layout') ? interviewshow_service_layout() : '';
     $contact = is_page() && !is_front_page() && !post_password_required() &&
-        untrailingslashit(get_permalink(get_queried_object_id())) === untrailingslashit(home_url('/contactus/'));
+        interviewshow_is_page(get_queried_object_id(), 'contactus');
     if ($contact || $layout) {
         wp_enqueue_script('interviewshow-contact', $pk_theme_uri . '/assets/js/show-contact.js', [], $pk_custom_assets_ver, true);
+        wp_localize_script('interviewshow-contact', 'interviewShowContact', [
+            'copy' => interviewshow_text('复制微信号'), 'copied' => interviewshow_text('已复制'),
+            'manual' => interviewshow_text('请手动复制'), 'id' => interviewshow_text('微信号'),
+            'email' => interviewshow_text('电子邮箱'), 'website' => interviewshow_text('官方网站'),
+        ]);
     }
     if ($contact) {
         wp_enqueue_style('interviewshow-contact', $pk_theme_uri . '/assets/css/show-contact.css', ['puock-beautify'], $pk_custom_assets_ver);

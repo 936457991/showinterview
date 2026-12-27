@@ -1,7 +1,8 @@
-// Only loaded in the editor for /services/. All edits use the page's normal
+// Loaded in the editor for /services/ and its translations. All edits use the page's normal
 // undo, preview, revisions and save controls. No request publishes on load.
 (({ blocks, blockEditor, components, data, domReady, element }, page) => {
     const type = 'interviewshow/service-copy';
+    const [namePrefix, pricePrefix] = page.prefixes;
     const el = element.createElement;
     blocks.registerBlockType(type, {
         apiVersion: 3,
@@ -62,8 +63,8 @@
                     const section = original.slice(start, headings[i + 1]).filter(isParagraph)
                         .map(b => String(b.attributes.content).replace(/<[^>]*>/g, '').trim());
                     const lines = [];
-                    if (!section.some(s => /^简称\s*[:：]/.test(s))) lines.push('简称：' + item.name);
-                    if (!section.some(s => /^价格\s*[:：]/.test(s))) lines.push('价格：' + item.price);
+                    if (!section.some(s => /^(简称|簡稱|Short name)\s*[:：]/i.test(s))) lines.push(namePrefix + item.name);
+                    if (!section.some(s => /^(价格|價格|Price)\s*[:：]/i.test(s))) lines.push(pricePrefix + item.price);
                     for (const key of ['intro', 'body', 'terms']) {
                         if (item[key] && !section.includes(item[key])) lines.push(item[key]);
                     }
@@ -72,7 +73,7 @@
                 actions.insertBlocks([blocks.createBlock(type, { fields: page.copy, lock: { remove: true } })], tree.getBlockCount(), '', false);
             });
             data.dispatch('core/notices').createInfoNotice(
-                '已在编辑器中补入服务文案。保留“简称：”和“价格：”前缀，第一段是简介，后续内容是详情。文末可修改按钮和提示语。确认后请保存页面。',
+                '已在编辑器中补入服务文案。保留“' + namePrefix.trim() + '”和“' + pricePrefix.trim() + '”前缀，第一段是简介，后续内容是详情。文末可修改按钮和提示语。确认后请保存页面。',
                 { id: 'show-services-intro' }
             );
         };

@@ -672,11 +672,12 @@ function pk_get_main_menu($mobile = false)
 function get_nav_menu_object($location)
 {
     $locations = get_nav_menu_locations();
-    if (!$locations) {
+    if (empty($locations[$location])) {
         return null;
     }
     $menu_id = $locations[$location];
     $menu_object = wp_get_nav_menu_object($menu_id);
+    if (!$menu_object) return null;
     $menu_items = wp_get_nav_menu_items($menu_object->term_id);
     $menus = array();
     if ($menu_items == null || count($menu_items) == 0) {
@@ -716,7 +717,8 @@ function pk_get_menu_obj_to_html($menus, &$out, $mobile = false, $dpath_cur = 1,
         $cur = $menu->current ? 'menu-current' : '';
         $out .= "<li id='menu-item-{$menu->ID}' class='menu-item-{$menu->ID} {$classes} {$child_class} {$cur}'>";
         if (!$mobile) {
-            $out .= "<a class='ww' data-color='auto' {$target} href='{$menu->url}'>{$menu->title}";
+            $contact = $menu->object === 'page' && interviewshow_is_page((int) $menu->object_id, 'contactus') ? ' show-contact-link' : '';
+            $out .= "<a class='ww{$contact}' data-color='auto' {$target} href='{$menu->url}'>{$menu->title}";
         } else {
             $out .= '<span><a ' . $target . ' href="' . $menu->url . '">' . $menu->title . '</a>';
         }

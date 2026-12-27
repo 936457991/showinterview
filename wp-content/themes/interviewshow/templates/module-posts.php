@@ -1,26 +1,25 @@
 <!--文章列表-->
 <?php
 $show_blog = is_home() && !is_front_page();
-$case_list = $show_blog || is_category(['oa', 'vo', 'guide']);
+$terms = $show_blog || is_category() ? interviewshow_case_terms() : [];
+$case_list = $show_blog || (is_category() && isset($terms[get_queried_object_id()]));
 if (is_home() || is_category()): ?>
-    <?php if ($case_list && wp_get_environment_type() === 'local') get_template_part('templates/blog', 'preview'); ?>
+    <?php if ($case_list && wp_get_environment_type() === 'local' && !function_exists('pll_current_language')) get_template_part('templates/blog', 'preview'); ?>
     <div class="show-blog-head">
         <?php if ($show_blog): ?>
-            <h1 class="show-blog-title"><?php echo esc_html(get_the_title(get_queried_object_id()) ?: '面试案例'); ?></h1>
+            <h1 class="show-blog-title"><?php echo esc_html(get_the_title(get_queried_object_id()) ?: interviewshow_text('面试案例')); ?></h1>
         <?php else: ?>
-            <p class="show-blog-title"><?php echo is_category() && !$case_list ? esc_html(single_cat_title('', false)) : '面试案例'; ?></p>
+            <p class="show-blog-title"><?php echo is_category() && !$case_list ? esc_html(single_cat_title('', false)) : esc_html(interviewshow_text('面试案例')); ?></p>
         <?php endif; ?>
         <div class="show-list-tools">
-            <nav class="show-blog-categories" aria-label="面试分类">
+            <nav class="show-blog-categories" aria-label="<?php echo esc_attr(interviewshow_text('面试分类')); ?>">
                 <?php $blog = (int) get_option('page_for_posts'); ?>
-                <a href="<?php echo esc_url($blog ? get_permalink($blog) : home_url('/')); ?>" <?php if (is_home()) echo 'aria-current="page"'; ?>>全部</a>
-                <?php foreach (['oa'=>'OA 笔试', 'vo'=>'VO 面试', 'guide'=>'求职指南'] as $slug=>$label):
-                    $term = get_category_by_slug($slug);
-                    if (!$term) continue;
-                    $url = get_category_link($term);
+                <a href="<?php echo esc_url($blog ? get_permalink($blog) : interviewshow_home_url()); ?>" <?php if (is_home()) echo 'aria-current="page"'; ?>><?php echo esc_html(interviewshow_text('全部')); ?></a>
+                <?php foreach ($terms as $term_id => $label):
+                    $url = get_category_link($term_id);
                     if (is_wp_error($url)) continue;
                     ?>
-                    <a href="<?php echo esc_url($url); ?>" <?php if (is_category($term->term_id)) echo 'aria-current="page"'; ?>><?php echo esc_html($label); ?></a>
+                    <a href="<?php echo esc_url($url); ?>" <?php if (is_category($term_id)) echo 'aria-current="page"'; ?>><?php echo esc_html($label); ?></a>
                 <?php endforeach; ?>
             </nav>
             <?php get_template_part('templates/show-search'); ?>
@@ -29,7 +28,7 @@ if (is_home() || is_category()): ?>
 <?php elseif (is_search() || is_archive()): ?>
     <div class="show-list-tools <?php echo is_search() ? 'show-index' : 'mb20'; ?>">
         <?php if (is_search()): ?>
-            <p>搜索结果 <em><?php echo (int) $GLOBALS['wp_query']->found_posts; ?></em></p>
+            <p><?php echo esc_html(interviewshow_text('搜索结果')); ?> <em><?php echo (int) $GLOBALS['wp_query']->found_posts; ?></em></p>
         <?php endif; ?>
         <?php get_template_part('templates/show-search'); ?>
     </div>

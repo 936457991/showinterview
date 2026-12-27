@@ -115,8 +115,11 @@ add_action( 'setup_theme', static function () {
 	if ( preg_match( '~/(?:wp-json|wp-admin|wp-login\.php)(?:/|$)~', (string) $path ) ) {
 		return;
 	}
-	// Interview Show serves its public pages in Simplified Chinese.
+	// Polylang chooses the locale once it has resolved the request.
 	add_filter( 'locale', static function ( $locale ) {
+		if ( function_exists( 'pll_current_language' ) && pll_current_language() ) {
+			return $locale;
+		}
 		if ( ( defined( 'REST_REQUEST' ) && REST_REQUEST ) || ( isset( $GLOBALS['wp_locale_switcher'] ) && is_locale_switched() ) ) {
 			return $locale;
 		}
@@ -173,7 +176,20 @@ add_action( 'wp', static function () {
 		return $nodes;
 	} );
 	if ( is_author() && is_email( get_queried_object()->display_name ) ) {
-		add_filter( 'aioseo_title', static fn() => SHOW_BRAND . ' 编辑团队的文章' );
+		add_filter( 'aioseo_title', static fn() => 'zh_CN' === get_locale() ? SHOW_BRAND . ' 编辑团队的文章' : SHOW_BRAND );
+	}
+	if ( 'zh_CN' !== get_locale() ) {
+		if ( is_home() && ! is_front_page() && function_exists( 'interviewshow_text' ) ) {
+			// AIOSEO can fall back to the untranslated site tagline on the posts page.
+			add_filter( 'aioseo_description', static function ( $description ) {
+				if ( $description && $description !== get_option( 'blogdescription' ) ) {
+					return $description;
+				}
+				$excerpt = get_post_field( 'post_excerpt', get_queried_object_id() );
+				return $excerpt ? wp_strip_all_tags( $excerpt ) : interviewshow_text( '按公司浏览北美技术面试经验、笔试题解和求职指南。' );
+			} );
+		}
+		return;
 	}
 	add_filter( 'option_date_format', static fn() => 'Y年n月j日' );
 	add_filter( 'nav_menu_item_title', static fn( $label ) => 'Blog' === $label ? '案例分享' : $label, 50 );
@@ -248,8 +264,10 @@ add_action( 'wp', static function () {
 		list( $title, $intro ) = $copy[ $term->slug ] ?? array( $term->name, '浏览本分类的文章。' );
 		$number = (int) get_query_var( 'paged' );
 		$suffix = $number > 1 ? ' · ' . $number : '';
-		add_filter( 'aioseo_title', static fn() => $title . $suffix . ' - ' . SHOW_BRAND );
-		add_filter( 'aioseo_description', static fn() => $intro );
+		if ( 'zh_CN' === get_locale() ) {
+			add_filter( 'aioseo_title', static fn() => $title . $suffix . ' - ' . SHOW_BRAND );
+			add_filter( 'aioseo_description', static fn() => $intro );
+		}
 		if ( is_category( 1 ) || empty( $GLOBALS['wp_query']->posts ) ) {
 			add_filter( 'aioseo_robots_meta', static fn( $attributes ) => array_merge( $attributes, array( 'noindex' => 'noindex' ) ) );
 		} elseif ( $number > 1 && get_option( 'blog_public' ) ) {

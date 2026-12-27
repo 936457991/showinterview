@@ -1,4 +1,5 @@
 (() => {
+    const labels = window.interviewShowContact;
     // A single, stable live region for both the contact card and service dialog.
     function bindCopy(button, text) {
         const label = button.textContent;
@@ -17,12 +18,12 @@
                 await navigator.clipboard.writeText(text.textContent.trim());
                 if (request !== current) return;
                 button.dataset.copyState = 'done';
-                button.textContent = '✓ 已复制';
+                button.textContent = '✓ ' + labels.copied;
             } catch {
                 if (request !== current) return;
                 window.getSelection()?.selectAllChildren(text);
                 button.dataset.copyState = 'manual';
-                button.textContent = '请手动复制';
+                button.textContent = labels.manual;
             }
             timer = setTimeout(reset, 2400);
         });
@@ -56,19 +57,19 @@
         const name = label.textContent.replace(/[:：]\s*$/, '').trim().toLowerCase();
         const value = row.textContent.slice(row.textContent.indexOf(label.textContent) + label.textContent.length)
             .replace(/^[\s:：]+/, '').trim();
-        if (['wechat', '微信', '微信号'].includes(name) && /^[a-zA-Z0-9_-]{4,32}$/.test(value) && !row.querySelector('a')) {
+        if (['wechat', 'wechat id', '微信', '微信号', '微信帳號'].includes(name) && /^[a-zA-Z0-9_-]{4,32}$/.test(value) && !row.querySelector('a')) {
             const text = document.createElement('span');
             text.textContent = value;
             const btn = document.createElement('button');
             btn.type = 'button';
             btn.setAttribute('aria-live', 'polite');
             btn.className = 'is-copy-wechat';
-            btn.textContent = '复制微信号';
+            btn.textContent = labels.copy;
             bindCopy(btn, text);
             row.replaceChildren(label, text, btn);
-            decorate(row, 'chat', '微信号');
+            decorate(row, 'chat', labels.id);
             list.prepend(row);
-        } else if (['email', '邮箱'].includes(name)) {
+        } else if (['email', '邮箱', '電子郵件'].includes(name)) {
             // Leave any protected email markup intact until the CDN restores it.
             if (row.querySelector('[data-cfemail]')) continue;
             let link = row.querySelector('a[href^="mailto:"]');
@@ -79,10 +80,10 @@
             }
             if (link && link.textContent.trim() === value) {
                 row.replaceChildren(label, link);
-                decorate(row, 'mail', '电子邮箱');
+                decorate(row, 'mail', labels.email);
             }
-        } else if (['website', '官网'].includes(name) && row.querySelector('a')) {
-            decorate(row, 'site', '官方网站');
+        } else if (['website', '官网', '官網'].includes(name) && row.querySelector('a')) {
+            decorate(row, 'site', labels.website);
             list.append(row);
         }
     }

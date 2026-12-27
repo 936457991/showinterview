@@ -1,4 +1,6 @@
 (() => {
+	const labels = window.interviewShowCode;
+	if (!labels) return;
 	// Run after the theme's highlighting pass so Prism keeps its own IDs and line numbers.
 	function enhance(pre, index) {
 		if (pre.closest('.article-code') || pre.matches('.wp-block-verse, .wp-block-preformatted')) return;
@@ -20,10 +22,10 @@
 		bar.className = 'article-code-bar';
 		const label = document.createElement('span');
 		label.textContent = (language && !/^(?:default|none|plain|plaintext)$/.test(language)
-			? language.toUpperCase() : '代码') + ' · ' + lines + ' 行';
+			? language.toUpperCase() : labels.code) + ' · ' + labels.lines.replace('%d', lines);
 		const copy = document.createElement('button');
 		copy.type = 'button';
-		copy.textContent = '复制代码';
+		copy.textContent = labels.copy;
 		copy.setAttribute('aria-live', 'polite');
 		bar.append(label, copy);
 		box.append(bar, pre);
@@ -33,7 +35,7 @@
 		function expand(open) {
 			pre.classList.toggle('interviewshow-folded', !open);
 			toggle.setAttribute('aria-expanded', String(open));
-			toggle.textContent = open ? '收起代码' : '展开全部 ' + lines + ' 行';
+			toggle.textContent = open ? labels.collapse : labels.expand.replace('%d', lines);
 		}
 		const toggle = document.createElement('button');
 		if (foldable) {
@@ -54,7 +56,7 @@
 			clearTimeout(timer);
 			try {
 				await navigator.clipboard.writeText(text);
-				copy.textContent = '已复制';
+				copy.textContent = labels.copied;
 			} catch {
 				if (foldable) expand(true);
 				const range = document.createRange();
@@ -62,9 +64,9 @@
 				const selection = window.getSelection();
 				selection.removeAllRanges();
 				selection.addRange(range);
-				copy.textContent = '已选中，请手动复制';
+				copy.textContent = labels.manual;
 			}
-			timer = setTimeout(() => { copy.textContent = '复制代码'; }, 3000);
+			timer = setTimeout(() => { copy.textContent = labels.copy; }, 3000);
 		});
 	}
 

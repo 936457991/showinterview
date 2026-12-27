@@ -33,9 +33,11 @@ function article_company( $title ) {
 add_action( 'interviewshow_article_meta', static function ( $post ) {
 	$types = array( 'oa' => 'OA 笔试', 'vo' => 'VO 面试', 'guide' => '求职指南' );
 	$category = '';
+	$translated = function_exists( 'interviewshow_case_terms' ) && function_exists( 'pll_current_language' ) && pll_current_language()
+		? interviewshow_case_terms() : array();
 	foreach ( get_the_category( $post->ID ) as $term ) {
-		if ( isset( $types[ $term->slug ] ) ) {
-			$category = $types[ $term->slug ];
+		if ( isset( $translated[ $term->term_id ] ) || isset( $types[ $term->slug ] ) ) {
+			$category = $translated[ $term->term_id ] ?? $types[ $term->slug ];
 			break;
 		}
 	}
@@ -87,6 +89,9 @@ function related_articles( $post ) {
 		'suppress_filters'    => false,
 		'ignore_sticky_posts' => true,
 	);
+	if ( function_exists( 'pll_current_language' ) && pll_current_language() ) {
+		$args['lang'] = pll_current_language();
+	}
 	$patterns = company_patterns( $post->post_title );
 	$posts    = array();
 	if ( $patterns ) {
@@ -108,7 +113,8 @@ function related_articles( $post ) {
 		return '';
 	}
 
-	$html = '<section class="interviewshow-reading"><h2>延伸阅读</h2><ul>';
+	$heading = function_exists( 'interviewshow_text' ) ? interviewshow_text( '延伸阅读' ) : '延伸阅读';
+	$html = '<section class="interviewshow-reading"><h2>' . esc_html( $heading ) . '</h2><ul>';
 	// Both queries are newest first. A global sort would demote same-company articles.
 	foreach ( $posts as $item ) {
 		// Refresh this cached page when a linked article changes title, URL or visibility.
@@ -170,7 +176,10 @@ function register_article_features() {
 				// Keep the first section and its TOC position if it repeats the page title.
 				if ( in_the_loop() && is_main_query() && get_the_ID() === get_queried_object_id() ) {
 					$title = preg_quote( esc_html( get_the_title() ), '~' );
-					$html  = preg_replace( '~^(\s*<h2\b[^>]*>)\s*' . $title . '\s*</h2>~u', '${1}团队经验与辅导方式</h2>', $html, 1 );
+					$html  = preg_replace_callback( '~^(\s*<h2\b[^>]*>)\s*' . $title . '\s*</h2>~u', static function ( $match ) {
+						$heading = function_exists( 'interviewshow_text' ) ? interviewshow_text( '团队经验与辅导方式' ) : '团队经验与辅导方式';
+						return $match[1] . esc_html( $heading ) . '</h2>';
+					}, $html, 1 );
 				}
 				return prepare_images( $html, false );
 			}, 25 );
@@ -223,6 +232,11 @@ function register_article_features() {
 		wp_enqueue_style( 'interviewshow-article', plugins_url( 'article.css', __FILE__ ), array(), filemtime( $style ) );
 		if ( is_readable( $script ) && preg_match( '/<pre\b/i', get_post_field( 'post_content', get_queried_object_id() ) ) ) {
 			wp_enqueue_script( 'interviewshow-code', plugins_url( 'code.js', __FILE__ ), array( 'jquery' ), filemtime( $script ), true );
+			$labels = array(
+				'code' => '代码', 'lines' => '%d 行', 'copy' => '复制代码', 'copied' => '已复制',
+				'collapse' => '收起代码', 'expand' => '展开全部 %d 行', 'manual' => '已选中，请手动复制',
+			);
+			wp_localize_script( 'interviewshow-code', 'interviewShowCode', function_exists( 'interviewshow_text' ) ? array_map( 'interviewshow_text', $labels ) : $labels );
 		}
 	}, 30 );
 }
