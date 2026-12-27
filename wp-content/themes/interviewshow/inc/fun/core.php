@@ -651,10 +651,9 @@ function get_all_category_id_row($type = null)
 
 
 //获取菜单数据
-function pk_get_main_menu($mobile = false)
+function pk_get_main_menu($mobile = false, $menus = null)
 {
-    global $wp;
-    $menus = get_nav_menu_object('primary');
+    $menus ??= get_nav_menu_object('primary');
     $out = $mobile ? "<ul class='puock-links t-md'>" : "<ul>";
     if ($menus && count($menus) > 0) {
         pk_get_menu_obj_to_html($menus, $out, $mobile);
@@ -672,11 +671,14 @@ function pk_get_main_menu($mobile = false)
 function get_nav_menu_object($location)
 {
     $locations = get_nav_menu_locations();
-    if (!$locations) {
-        return null;
+    if (empty($locations[$location])) {
+        return [];
     }
     $menu_id = $locations[$location];
     $menu_object = wp_get_nav_menu_object($menu_id);
+    if (!$menu_object) {
+        return [];
+    }
     $menu_items = wp_get_nav_menu_items($menu_object->term_id);
     $menus = array();
     if ($menu_items == null || count($menu_items) == 0) {

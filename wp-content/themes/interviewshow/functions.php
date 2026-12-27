@@ -321,24 +321,57 @@ function get_post_images($_post = null)
     return $res;
 }
 
-// Match the old URLs only, so replacing the image in the editor wins automatically.
-const INTERVIEWSHOW_LEGACY_COVERS = [
-    'apple-swe-intern' => 'https://interviewshow.com/wp-content/uploads/2026/11/Apple-SWE-Intern-1024x633.png',
-    'jane-street-oa' => 'https://interview-aid.com/wp-content/uploads/2026/07/image-8-1024x576.png',
-];
+// Match only the original URLs and the exact Apple upload on a migrated site.
+// Other sites can have unrelated files with the same name.
+const INTERVIEWSHOW_APPLE_UPLOAD = '/uploads/2026/11/Apple-SWE-Intern-1024x633.png';
+function interviewshow_legacy_cover($source)
+{
+    if (!is_string($source)) {
+        return false;
+    }
+    if ($source === 'https://interview-aid.com/wp-content/uploads/2026/07/image-8-1024x576.png') {
+        return 'jane-street-oa';
+    }
+    if (str_ends_with($source, INTERVIEWSHOW_APPLE_UPLOAD)
+        && ($source === 'https://interviewshow.com/wp-content' . INTERVIEWSHOW_APPLE_UPLOAD
+            || $source === content_url(INTERVIEWSHOW_APPLE_UPLOAD))) {
+        return 'apple-swe-intern';
+    }
+    return false;
+}
 
 // The missing Apple thumbnail is also the article's lead image.
 add_filter('wp_content_img_tag', static function ($image) {
-    $missing = INTERVIEWSHOW_LEGACY_COVERS['apple-swe-intern'];
-    if (!is_singular('post') || !str_contains($image, $missing)) {
+    if (!is_singular('post') || !str_contains($image, INTERVIEWSHOW_APPLE_UPLOAD)) {
         return $image;
     }
     $tag = new WP_HTML_Tag_Processor($image);
-    if ($tag->next_tag('img') && $tag->get_attribute('src') === $missing) {
+    if ($tag->next_tag('img') && interviewshow_legacy_cover((string) $tag->get_attribute('src')) === 'apple-swe-intern') {
         $tag->set_attribute('src', get_theme_file_uri('assets/img/apple-swe-intern-600.webp'));
+        if (!$tag->get_attribute('width') && !$tag->get_attribute('height')) {
+            $tag->set_attribute('width', '600');
+            $tag->set_attribute('height', '370');
+        }
     }
     return $tag->get_updated_html();
 });
+
+// AIOSEO reads the original post content before the image filter runs.
+function interviewshow_legacy_share_image($tags)
+{
+    foreach (['og:image', 'og:image:secure_url', 'twitter:image'] as $key) {
+        if (isset($tags[$key]) && interviewshow_legacy_cover($tags[$key]) === 'apple-swe-intern') {
+            $tags[$key] = get_theme_file_uri('assets/img/apple-swe-intern-600.webp');
+            if ($key === 'og:image') {
+                $tags['og:image:width'] = 600;
+                $tags['og:image:height'] = 370;
+            }
+        }
+    }
+    return $tags;
+}
+add_filter('aioseo_facebook_tags', 'interviewshow_legacy_share_image');
+add_filter('aioseo_twitter_tags', 'interviewshow_legacy_share_image');
 
 //分页功能
 if (!function_exists('pk_paging')) {

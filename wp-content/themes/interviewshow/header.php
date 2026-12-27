@@ -168,7 +168,10 @@ echo current_theme_supports('custom-background') ? ' custom-background' : ''; ?>
                 </a>
                 <div class="d-none d-lg-block puock-links">
                     <nav id="menus" class="t-md" aria-label="主导航">
-                        <?php echo pk_get_main_menu() ?>
+                        <?php
+                        $primary_menu = get_nav_menu_object('primary');
+                        echo pk_get_main_menu(false, $primary_menu);
+                        ?>
                     </nav>
                 </div>
                 <div class="mobile-menus d-flex d-lg-none puock-text">
@@ -206,7 +209,7 @@ echo current_theme_supports('custom-background') ? ' custom-background' : ''; ?>
                     <button class="mobile-menu-close" type="button" aria-label="关闭菜单"><?php pk_svg_icon('close', 'pk-icon t-xl') ?></button>
                 </div>
                 <nav aria-label="手机导航">
-                    <?php echo pk_get_main_menu(true) ?>
+                    <?php echo pk_get_main_menu(true, $primary_menu) ?>
                 </nav>
             </div>
         </div>

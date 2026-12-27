@@ -37,7 +37,7 @@ if ($cover_id && wp_get_attachment_metadata($cover_id)) {
 // Two old editor images have no usable attachment. Use the bundled sizes
 // only after trying WordPress, and keep other production URLs intact.
 $source = get_post_images();
-$legacy = array_search($source, INTERVIEWSHOW_LEGACY_COVERS, true);
+$legacy = interviewshow_legacy_cover($source);
 if ($legacy === false && wp_get_environment_type() !== 'local') {
     ?>
     <img title="<?php echo esc_attr($title); ?>" alt="<?php echo esc_attr($title); ?>"
