@@ -10,7 +10,9 @@
   background: var(--pk-bg-box);
 }
 .show-guides-empty p { margin: 0; }
-.show-guides-empty :is(p, a) { word-break: normal; overflow-wrap: anywhere; }
+.show-guides-empty :is(p, a),
+.show-no-results :is(p, a) { word-break: normal; overflow-wrap: anywhere; }
+.show-no-results { text-wrap: balance; }
 .show-guides-empty .show-search { width: min(100%, 420px); }
 .show-guides-empty > a {
   color: var(--pk-c-primary);

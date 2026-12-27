@@ -2,39 +2,6 @@
     const page = document.querySelector('.show-services');
     if (!page) return;
 
-    const toggle = page.querySelector('.toggleAll');
-    const buttons = [...page.querySelectorAll('.svcToggle')];
-    if (toggle && buttons.length) {
-        const grid = page.querySelector('.acards');
-        const expanded = button => button.getAttribute('aria-expanded') === 'true';
-        const update = (button, open) => {
-            document.getElementById(button.getAttribute('aria-controls')).hidden = !open;
-            button.setAttribute('aria-expanded', String(open));
-        };
-        const sync = () => {
-            const count = buttons.filter(expanded).length;
-            const open = count === buttons.length;
-            grid.classList.toggle('single-open', count === 1);
-            toggle.textContent = open ? toggle.dataset.collapse : toggle.dataset.expand;
-            toggle.setAttribute('aria-expanded', String(open));
-        };
-        for (const button of buttons) {
-            update(button, false);
-            button.hidden = false;
-            button.addEventListener('click', () => {
-                update(button, !expanded(button));
-                sync();
-            });
-        }
-        toggle.hidden = false;
-        toggle.addEventListener('click', () => {
-            const open = !buttons.every(expanded);
-            buttons.forEach(button => update(button, open));
-            sync();
-        });
-        sync();
-    }
-
     const boxes = [...page.querySelectorAll('.b-list input')];
     const selected = () => boxes.filter(box => box.checked);
     if (boxes.length) {

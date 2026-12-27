@@ -3,7 +3,7 @@
 $show_blog = is_home() && !is_front_page();
 $terms = $show_blog || is_category() ? interviewshow_case_terms() : [];
 $case_list = $show_blog || is_search() || (is_category() && isset($terms[get_queried_object_id()]));
-$search_args = str_starts_with(get_locale(), 'en_') ? ['placeholder' => interviewshow_text('公司或岗位')] : [];
+$search_args = [];
 if (is_home() || is_category()): ?>
     <?php if ($case_list && wp_get_environment_type() === 'local' && !function_exists('pll_current_language')) get_template_part('templates/blog', 'preview'); ?>
     <div class="show-blog-head">

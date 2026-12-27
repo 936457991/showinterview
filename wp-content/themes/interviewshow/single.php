@@ -75,7 +75,7 @@
                                 </ul>
                             </div>
                         <?php endif; ?>
-                        <div class="t-separator c-sub t-sm mt30"><?php _e('正文完', PUOCK) ?></div>
+                        <div class="t-separator c-sub t-sm mt30"><?php echo esc_html(interviewshow_text('正文完')) ?></div>
                         <?php if (pk_is_checked('post_foot_qrcode_open')): ?>
                             <div class="post-foot-qrcode">
                                 <div class="title"><?php echo pk_get_option('post_foot_qrcode_title', '无说明') ?></div>
@@ -87,7 +87,7 @@
                             <?php echo get_post_tags('mt20 tags', 'mb10') ?>
                             <div class="p-flex-sbc mt20 t-sm">
                                 <div>
-                                    <span><?php _e('发表至：', PUOCK) ?></span><?php echo get_post_category_link_exec(true) ?>
+                                    <span><?php echo esc_html(interviewshow_text('发表至：')) ?></span> <?php echo get_post_category_link_exec(true) ?>
                                 </div>
                                 <div>
                                     <span class="c-sub"><?php pk_svg_icon('clock', 'pk-icon') ?> <?php pk_get_post_date() ?></span>
