@@ -8,6 +8,16 @@ if (!$lead && preg_match('~<p\b[^>]*>(.*?)</p>~is', get_post_field('post_content
     $lead = preg_split('/(?<=。)/u', $lead, 2)[0];
 }
 $posts_page = (int) get_option('page_for_posts');
+$hero_path = '/assets/img/interview-hero';
+$hero_url = get_template_directory_uri() . $hero_path;
+$hero_sources = [];
+// Keep the original usable during partial theme uploads.
+foreach ([420, 704, 1056] as $width) {
+    if (is_readable(get_template_directory() . $hero_path . "-{$width}.webp")) {
+        $hero_sources[] = $hero_url . "-{$width}.webp {$width}w";
+    }
+}
+$hero_sources[] = $hero_url . '.webp 1280w';
 ?>
 <div class="show-hero">
     <div class="show-wrap">
@@ -29,8 +39,11 @@ $posts_page = (int) get_option('page_for_posts');
             </div>
         </div>
         <div class="show-art">
-            <img src="<?php echo esc_url(get_template_directory_uri() . '/assets/img/interview-hero.webp'); ?>"
-                 width="1280" height="960" alt="" fetchpriority="high">
+            <?php // Match the mobile 420px cap and the desktop 52% column with 106% artwork. ?>
+            <img src="<?php echo esc_url($hero_url . '.webp'); ?>"
+                 srcset="<?php echo esc_attr(implode(', ', $hero_sources)); ?>"
+                 sizes="(max-width: 359px) calc(100vw - 36px), (max-width: 466px) 90vw, (max-width: 767.98px) 420px, (max-width: 1315px) 49.61vw, 653px"
+                 width="1280" height="960" alt="" loading="eager" fetchpriority="high" data-no-lazy="1">
         </div>
     </div>
 </div>

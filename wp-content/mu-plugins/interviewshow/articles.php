@@ -71,6 +71,8 @@ function related_articles( $post ) {
 
 	$html = '<section class="interviewshow-reading"><h2>延伸阅读</h2><ul>';
 	foreach ( wp_list_sort( $posts, array( 'post_date' => 'DESC', 'ID' => 'DESC' ) ) as $item ) {
+		// Refresh this cached page when a linked article changes title, URL or visibility.
+		do_action( 'litespeed_tag_add_post', (int) $item->ID );
 		$html .= '<li><a href="' . esc_url( get_permalink( $item ) ) . '">' . esc_html( get_the_title( $item ) ) . '</a></li>';
 	}
 	return $html . '</ul></section>';
