@@ -26,7 +26,8 @@ jQuery(
 			for ( const mutation of mutationsList ) {
 				const addedNodes = Array.from( mutation.addedNodes ).filter( el => el.nodeType === Node.ELEMENT_NODE )
 				const form = addedNodes[0];
-				if ( 0 < mutation.addedNodes.length && form.classList.contains( 'inline-editor' ) ) {
+				// Other columns can insert only text or comments, leaving no element to inspect.
+				if ( form && form.classList.contains( 'inline-editor' ) ) {
 					// WordPress has inserted the quick edit form.
 					const post_id = Number( form.id.substring( 5 ) );
 
