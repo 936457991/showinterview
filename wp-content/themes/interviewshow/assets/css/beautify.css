@@ -502,7 +502,8 @@ a { text-underline-offset: .2em; }
   .show-contact #post-main ul.wp-block-list li a { display: block; }
 }
 @media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; scroll-behavior: auto !important; }
+  /* A nonzero global duration starts transitions even on table cells during resize. */
+  *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition: none !important; scroll-behavior: auto !important; }
 }
 /* Keep the cover and reading area aligned with the same column grid. */
 .show-hero + #page { margin-top: 0; padding-top: 32px; border-top: 1px solid var(--pk-c-font); }

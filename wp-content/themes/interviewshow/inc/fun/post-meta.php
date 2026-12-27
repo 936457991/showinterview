@@ -49,7 +49,7 @@ PuockAbsMeta::newPostMeta('pk-post-basic', [
 
 function pk_page_meta_basic()
 {
-    $link_cats = get_all_category_id_row('link_category');
+    $link_cats = is_admin() ? get_all_category_id_row('link_category') : [];
     PuockAbsMeta::newPostMeta('pk-page-basic', [
         'title' => '基本设置',
         'post_type' => 'page',

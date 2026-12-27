@@ -147,7 +147,11 @@ function enqueue_google_ads_tag() {
 		}
 	}
 
-	wp_enqueue_script( 'interviewshow-google-ads', 'https://www.googletagmanager.com/gtag/js?id=' . GOOGLE_ADS_ID, array(), null, array( 'strategy' => 'async' ) );
+	// Start the event queue immediately, but let the browser prioritise first-paint assets.
+	wp_enqueue_script( 'interviewshow-google-ads', 'https://www.googletagmanager.com/gtag/js?id=' . GOOGLE_ADS_ID, array(), null, array(
+		'strategy'      => 'async',
+		'fetchpriority' => 'low',
+	) );
 	wp_add_inline_script(
 		'interviewshow-google-ads',
 		"window.dataLayer = window.dataLayer || [];\n" .

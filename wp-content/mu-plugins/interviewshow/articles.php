@@ -80,14 +80,17 @@ function company_patterns( $title ) {
 
 function related_articles( $post ) {
 	$args = array(
-		'post_type'           => 'post',
-		'post_status'         => 'publish',
-		'has_password'        => false,
-		'post__not_in'        => array( $post->ID ),
-		'posts_per_page'      => 3,
-		'orderby'             => array( 'date' => 'DESC', 'ID' => 'DESC' ),
-		'suppress_filters'    => false,
-		'ignore_sticky_posts' => true,
+		'post_type'              => 'post',
+		'post_status'            => 'publish',
+		'has_password'           => false,
+		'post__not_in'           => array( $post->ID ),
+		'posts_per_page'         => 3,
+		'orderby'                => array( 'date' => 'DESC', 'ID' => 'DESC' ),
+		'suppress_filters'       => false,
+		'ignore_sticky_posts'    => true,
+		// Only titles and permalinks are shown. Category-based links still need terms.
+		'update_post_meta_cache' => false,
+		'update_post_term_cache' => str_contains( get_option( 'permalink_structure' ), '%category%' ),
 	);
 	if ( function_exists( 'pll_current_language' ) && pll_current_language() ) {
 		$args['lang'] = pll_current_language();
@@ -99,8 +102,9 @@ function related_articles( $post ) {
 		$posts = get_posts( $args + array( 'interviewshow_titles' => $patterns ) );
 	}
 	if ( count( $posts ) < 3 ) {
-		$categories = wp_get_post_categories( $post->ID );
-		if ( $categories && ! is_wp_error( $categories ) ) {
+		$terms = get_the_terms( $post, 'category' );
+		if ( $terms && ! is_wp_error( $terms ) ) {
+			$categories = wp_list_pluck( $terms, 'term_id' );
 			$args['posts_per_page'] -= count( $posts );
 			$args['post__not_in'] = array_merge( $args['post__not_in'], wp_list_pluck( $posts, 'ID' ) );
 			$posts = array_merge( $posts, get_posts( $args + array( 'category__in' => $categories ) ) );
@@ -172,17 +176,7 @@ function prepare_images( $html, $article ) {
 function register_article_features() {
 	if ( ! is_singular( 'post' ) ) {
 		if ( is_front_page() ) {
-			add_filter( 'the_content', static function ( $html ) {
-				// Keep the first section and its TOC position if it repeats the page title.
-				if ( in_the_loop() && is_main_query() && get_the_ID() === get_queried_object_id() ) {
-					$title = preg_quote( esc_html( get_the_title() ), '~' );
-					$html  = preg_replace_callback( '~^(\s*<h2\b[^>]*>)\s*' . $title . '\s*</h2>~u', static function ( $match ) {
-						$heading = function_exists( 'interviewshow_text' ) ? interviewshow_text( '团队经验与辅导方式' ) : '团队经验与辅导方式';
-						return $match[1] . esc_html( $heading ) . '</h2>';
-					}, $html, 1 );
-				}
-				return prepare_images( $html, false );
-			}, 25 );
+			add_filter( 'the_content', static fn( $html ) => prepare_images( $html, false ), 25 );
 		}
 		return;
 	}

@@ -35,7 +35,10 @@ if (is_home() || is_category()): ?>
 <?php endif; ?>
 <div id="posts"<?php if ($case_list): ?> class="show-blog"<?php endif; ?> style="--show-offset:<?php echo absint(max(0, (int) get_query_var('paged', 1) - 1) * (int) get_query_var('posts_per_page')); ?>">
     <div class="<?php if(!pk_post_style_list()){echo 'row';} ?> mr-0 ml-0">
-        <?php while(have_posts()) : the_post(); ?>
+        <?php
+        // The custom cover template bypasses the_post_thumbnail()'s batch lookup.
+        update_post_thumbnail_cache();
+        while(have_posts()) : the_post(); ?>
             <?php get_template_part('templates/module','post') ?>
         <?php endwhile; ?>
     </div>

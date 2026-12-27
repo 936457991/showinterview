@@ -250,8 +250,10 @@ function pk_post_has_code_blocks($postObj = null): bool
         $cacheById[$id] = false;
         return false;
     }
-    // HTML code blocks + common Gutenberg classes.
-    $cacheById[$id] = (bool)preg_match('/<pre\\b|<code\\b|language-|wp-block-code|wp-block-preformatted|line-numbers/i', $content);
+    // Plain inline <code> in an article needs only the base typography. Keep
+    // Prism for preformatted blocks, explicit languages and pre-highlighted tokens.
+    $cacheById[$id] = (bool)preg_match('/<pre\b|language-|lang-|wp-block-code|wp-block-preformatted|line-numbers|class=["\']token\b/i', $content)
+        || (($postObj->post_type ?? '') !== 'post' && preg_match('/<code\b/i', $content));
     return (bool)$cacheById[$id];
 }
 
@@ -312,6 +314,21 @@ function pk_admin_register_assets()
 
 add_action('admin_enqueue_scripts', 'pk_admin_register_assets');
 
+/**
+ * Let core inline small local styles within its shared byte budget. WordPress
+ * keeps the external URL and dependency order when the budget is exhausted.
+ */
+function pk_enqueue_small_style($handle, $path, $deps, $origin, $version)
+{
+    wp_enqueue_style($handle, $origin . $path, $deps, $version);
+    if (is_singular('post') && $origin === PUOCK_ABS_URI) {
+        $file = get_template_directory() . $path;
+        if (is_readable($file)) {
+            wp_style_add_data($handle, 'path', $file);
+        }
+    }
+}
+
 function pk_init_register_assets()
 {
     // Frontend only.
@@ -326,27 +343,28 @@ function pk_init_register_assets()
 
     // Base vendor styles that are used globally by the theme:
     wp_enqueue_style('puock-bootstrap', $boot_css, [], PUOCK_CUR_VER_STR);
-    wp_enqueue_style('puock-ripple', pk_get_static_url() . '/assets/libs/basic/ripple/ripple.min.css', ['puock-bootstrap'], PUOCK_CUR_VER_STR);
-    wp_enqueue_style('puock-toastify', pk_get_static_url() . '/assets/libs/basic/toastify/toastify.css', ['puock-bootstrap'], PUOCK_CUR_VER_STR);
+    $static = pk_get_static_url();
+    pk_enqueue_small_style('puock-ripple', '/assets/libs/basic/ripple/ripple.min.css', ['puock-bootstrap'], $static, PUOCK_CUR_VER_STR);
+    pk_enqueue_small_style('puock-toastify', '/assets/libs/basic/toastify/toastify.css', ['puock-bootstrap'], $static, PUOCK_CUR_VER_STR);
 
     // On-demand vendor styles:
     if (pk_should_enqueue_viewer_css()) {
         wp_enqueue_style('puock-viewer', pk_get_static_url() . '/assets/libs/basic/viewer/viewer.min.css', ['puock-bootstrap'], PUOCK_CUR_VER_STR);
     }
     if (pk_should_enqueue_prism_css()) {
-        wp_enqueue_style('puock-prism', pk_get_static_url() . '/assets/dist/style/prism-combined.min.css', ['puock-bootstrap'], PUOCK_CUR_VER_STR);
+        pk_enqueue_small_style('puock-prism', '/assets/dist/style/prism-combined.min.css', ['puock-bootstrap'], $static, PUOCK_CUR_VER_STR);
     }
 
     // Theme styles
-    wp_enqueue_style('puock-svg-icons', pk_get_static_url() . '/assets/css/svg-icons.css', [], PUOCK_CUR_VER_STR);
-    wp_enqueue_style('puock-animations', pk_get_static_url() . '/assets/css/animations.css', [], PUOCK_CUR_VER_STR);
+    pk_enqueue_small_style('puock-svg-icons', '/assets/css/svg-icons.css', [], $static, PUOCK_CUR_VER_STR);
+    pk_enqueue_small_style('puock-animations', '/assets/css/animations.css', [], $static, PUOCK_CUR_VER_STR);
     wp_enqueue_style('puock', pk_get_static_url() . '/assets/dist/style/style.min.css', ['puock-bootstrap'], PUOCK_CUR_VER_STR);
     // Custom enhancement assets should always load from the active theme directory (avoid 404 when static origin is CDN)
     $pk_theme_uri = get_template_directory_uri();
     // Cache-busting for custom assets: bump this suffix when you update custom CSS/JS.
     // (User-requested: do NOT use filemtime())
     // Bump this suffix to bust caches when you update custom CSS/JS.
-    $pk_custom_assets_ver = PUOCK_CUR_VER_STR . '.41';
+    $pk_custom_assets_ver = PUOCK_CUR_VER_STR . '.44';
     // Small, safe UI overrides (modern typography + cards/buttons)
     wp_enqueue_style('puock-beautify', $pk_theme_uri . '/assets/css/beautify.css', ['puock'], $pk_custom_assets_ver);
     if (function_exists('pll_current_language') && pll_current_language()) {
@@ -354,7 +372,7 @@ function pk_init_register_assets()
     }
     // Add a bit of color (optional)
     if (pk_is_checked('style_colorful', true)) {
-        wp_enqueue_style('puock-colorful', $pk_theme_uri . '/assets/css/colorful.css', ['puock-beautify'], $pk_custom_assets_ver);
+        pk_enqueue_small_style('puock-colorful', '/assets/css/colorful.css', ['puock-beautify'], $pk_theme_uri, $pk_custom_assets_ver);
     }
 
     if (is_home() || is_archive() || is_search()) {
@@ -385,9 +403,14 @@ function pk_init_register_assets()
         wp_enqueue_script('show-services', $pk_theme_uri . '/assets/js/show-services.js', [], $pk_custom_assets_ver, true);
     }
 
-    wp_enqueue_script('puock-libs', pk_get_static_url() . '/assets/dist/js/libs.min.js', [], PUOCK_CUR_VER_STR, true);
-    wp_enqueue_script('puock-layer', pk_get_static_url() . '/assets/libs/layer/layer.js', [], PUOCK_CUR_VER_STR, true);
-    wp_enqueue_script('puock-spark-md5', pk_get_static_url() . '/assets/libs/spark-md5.min.js', [], PUOCK_CUR_VER_STR, true);
+    wp_enqueue_script('puock-libs', $static . '/assets/dist/js/libs.min.js', ['jquery'], $pk_custom_assets_ver, true);
+    wp_enqueue_script('puock-layer', $static . '/assets/libs/layer/layer.js', ['jquery'], PUOCK_CUR_VER_STR, true);
+    $theme_scripts = ['puock-libs', 'puock-layer'];
+    // PJAX can navigate to a code article without reloading the page scripts.
+    if (pk_should_enqueue_prism_css() || (pk_is_checked('page_ajax_load') && !pk_is_checked('off_code_highlighting'))) {
+        wp_enqueue_script('puock-prism', $pk_theme_uri . '/assets/dist/js/prism-bundle.min.js', [], $pk_custom_assets_ver, true);
+        $theme_scripts[] = 'puock-prism';
+    }
     if (pk_is_checked('dplayer')) {
         wp_enqueue_style('puock-dplayer', pk_get_static_url() . '/assets/libs/dplayer/DPlayer.min.css', ['puock'], PUOCK_CUR_VER_STR);
         wp_enqueue_script('puock-dplayer', pk_get_static_url() . '/assets/libs/dplayer/DPlayer.min.js', ['puock-libs'], PUOCK_CUR_VER_STR, true);
@@ -395,9 +418,11 @@ function pk_init_register_assets()
     if (pk_get_option('vd_type') === 'gt') {
         wp_enqueue_script('puock-gt4', pk_get_static_url() . '/assets/libs/gt4.js', [], PUOCK_CUR_VER_STR, true);
     }
-    wp_enqueue_script('puock', pk_get_static_url() . '/assets/dist/js/puock.min.js', array('puock-libs'), $pk_custom_assets_ver, true);
+    wp_enqueue_script('puock', $static . '/assets/dist/js/puock.min.js', $theme_scripts, $pk_custom_assets_ver, true);
     if (pk_is_checked('style_fireworks', false)) {
-        wp_enqueue_script('puock-fireworks', $pk_theme_uri . '/assets/js/fireworks.js', [], $pk_custom_assets_ver, true);
+        wp_enqueue_script('puock-fireworks', $pk_theme_uri . '/assets/js/fireworks.js', [], $pk_custom_assets_ver, [
+            'in_footer' => true, 'strategy' => 'defer', 'fetchpriority' => 'low',
+        ]);
     }
 
     // 加载全站黑白样式

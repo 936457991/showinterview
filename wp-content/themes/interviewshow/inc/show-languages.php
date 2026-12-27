@@ -30,8 +30,8 @@ function interviewshow_labels() {
         '按公司浏览北美技术面试经验、笔试题解和求职指南。' => ['依公司瀏覽北美技術面試經驗、筆試題解與求職指南。', 'Explore technical interview experiences, coding assessments and career advice by company.'],
         '面试分类' => ['面試分類', 'Interview categories'],
         '全部' => ['全部', 'All'],
-        'OA 笔试' => ['OA 筆試', 'Assessments'],
-        'VO 面试' => ['VO 面試', 'Interviews'],
+        'OA 笔试' => ['OA 筆試', 'OA'],
+        'VO 面试' => ['VO 面試', 'VO'],
         '求职指南' => ['求職指南', 'Career tips'],
         '搜索结果' => ['搜尋結果', 'Search results'],
         '搜索公司、岗位或关键词' => ['搜尋公司、職缺或關鍵字', 'Search companies, roles or keywords'],
@@ -135,7 +135,15 @@ function interviewshow_page_url($route) {
 function interviewshow_case_terms() {
     $labels = ['oa' => 'OA 笔试', 'vo' => 'VO 面试', 'guide' => '求职指南'];
     // Find the original terms even when the current language filters term queries.
-    $terms = get_terms(['taxonomy' => 'category', 'slug' => array_keys($labels), 'hide_empty' => false, 'lang' => '']);
+    $terms = get_terms([
+        'taxonomy' => 'category',
+        'slug' => array_keys($labels),
+        'lang' => '',
+        'get' => 'all',
+        'orderby' => 'none',
+        'update_term_meta_cache' => false,
+        'suppress_filter' => true,
+    ]);
     if (is_wp_error($terms)) return [];
     $sources = wp_list_pluck($terms, 'term_id', 'slug');
     $categories = [];

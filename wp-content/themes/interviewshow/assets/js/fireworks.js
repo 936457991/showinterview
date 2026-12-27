@@ -35,7 +35,8 @@
     // Light theme: fireworks are hard to see and the canvas fade can reduce readability.
     // Use a clean "tech ripple pulse" instead. We switch dynamically based on current mode.
     var styleId = "pk-click-pulse-style";
-    if (!document.getElementById(styleId)) {
+    function ensurePulseStyle() {
+      if (document.getElementById(styleId)) return;
       var style = document.createElement("style");
       style.id = styleId;
       style.textContent =
@@ -52,6 +53,7 @@
       var now = Date.now();
       if (now - last < 280) return; // avoid double-fire (touchstart + click)
       last = now;
+      ensurePulseStyle();
       var el = document.createElement("span");
       el.className = "pk-click-pulse";
       el.style.left = x + "px";
