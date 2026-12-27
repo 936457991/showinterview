@@ -17,7 +17,14 @@
             <div id="post-main"
                  class="col-lg-10 col-md-12 <?php pk_open_box_animated('animated fadeInLeft') ?> ">
                 <div class="p-block">
-                    <div><h1 id="post-title" class="mb-0 puock-text t-xxl"><?php the_title() ?></h1></div>
+                    <div><h1 id="post-title" class="mb-0 puock-text t-xxl"><?php
+                        // Split plain-text headlines only. Keep the separator in the title for copying and sharing.
+                        echo preg_replace(
+                            '/^([^<>]+?)(｜| \| |：)([^<>]+)$/u',
+                            '$1<span class="article-subtitle"><span class="title-separator">$2</span>$3</span>',
+                            get_the_title()
+                        );
+                    ?></h1></div>
                     <?php if (!post_password_required()): ?>
                         <?php do_action('interviewshow_article_meta', get_post()); ?>
                         <details class="article-outline d-lg-none" hidden>

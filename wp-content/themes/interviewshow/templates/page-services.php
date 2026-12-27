@@ -16,15 +16,22 @@ $wechat = interviewshow_contact_wechat();
                 <div class="show-kicker"><?php echo $copy['页首小标题']; ?><span lang="en"><?php echo $copy['英文标识']; ?></span></div>
             <?php endif; ?>
             <h1 id="post-title"><span><?php the_title(); ?></span></h1>
-            <?php echo $source['lead']; ?>
             <?php if ($workbook): ?>
+                <?php echo $source['lead']; ?>
                 <p class="b-desc">下一轮面试，想重点练什么？<br>勾选需要的辅导，整理你的备考清单。</p>
             <?php else: ?>
-                <p class="adesc"><?php echo $copy['页首说明']; ?></p>
+                <p class="adesc"><?php echo preg_replace('/拆解[题題]目(?:、方案)?/u', '<span>$0</span>', $copy['页首说明']); ?></p>
                 <div class="act">
-                    <a href="<?php echo esc_url($contact_url); ?>" data-consult><?php echo $copy['咨询按钮']; ?> <span aria-hidden="true">↗</span></a>
-                    <a href="#options"><?php echo $copy['价格按钮']; ?> <span aria-hidden="true">↓</span></a>
+                    <a href="<?php echo esc_url($contact_url); ?>" data-consult>
+                        <?php echo $copy['咨询按钮']; ?>
+                        <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24"><path d="M5 19 19 5M6 5h13v13"/></svg>
+                    </a>
+                    <a href="#options">
+                        <?php echo $copy['价格按钮']; ?>
+                        <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24"><path d="M12 3v18m-7-7 7 7 7-7"/></svg>
+                    </a>
                 </div>
+                <?php echo $source['lead']; ?>
             <?php endif; ?>
         </div>
         <?php if (!$workbook): ?><div class="aArt" aria-hidden="true"></div><?php endif; ?>

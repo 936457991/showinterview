@@ -103,5 +103,12 @@
         '为了保证我们尽快联系和评估您的需求，添加时请注明您的面试、笔试具体要求',
         '聯絡時請註明面試或筆試的具體要求，方便我們儘快評估需求並回覆你。',
         'When you contact us, include the requirements for your interview or assessment. That helps us understand what you need and respond promptly.'
-    ].includes(hint.textContent.trim())) hint.textContent = labels.contactHint;
+    ].includes(hint.textContent.trim())) {
+        hint.textContent = labels.contactHint;
+        const chat = list.querySelector('[data-method="chat"]');
+        if (chat) {
+            hint.classList.add('contact-hint');
+            chat.append(hint);
+        }
+    }
 })();
