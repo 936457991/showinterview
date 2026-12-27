@@ -61,7 +61,6 @@
  .show-services .svcA .act>*{padding:0 12px}
 }
 .show-services .svcA .show-kicker{display:inline-flex;align-items:center;gap:11px;font-weight:620;font-size:14px;line-height:1.2}
-.show-services .svcA .show-kicker::before{content:"";width:22px;aspect-ratio:1;background:var(--or);clip-path:polygon(44% 0,56% 0,56% 35%,81% 10%,90% 19%,65% 44%,100% 44%,100% 56%,65% 56%,90% 81%,81% 90%,56% 65%,56% 100%,44% 100%,44% 65%,19% 90%,10% 81%,35% 56%,0 56%,0 44%,35% 44%,10% 19%,19% 10%,44% 35%)}
 .show-services .svcA .show-kicker span{border-left:1px solid var(--pk-c-sub);padding-left:11px;font:600 12px/1.25 ui-monospace,monospace;letter-spacing:.12em}
 @media(min-width:1000px){
  .show-services .svcA .ahero{padding-block:0 27px}

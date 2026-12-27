@@ -163,10 +163,7 @@ echo current_theme_supports('custom-background') ? ' custom-background' : ''; ?>
         <div class="navbar">
             <div class="container">
                 <a href="<?php echo esc_url(home_url()); ?>" id="logo" class="navbar-brand <?php if(pk_is_checked('logo_loop_light')) echo 'logo-loop-light'; ?>">
-                    <svg xmlns="http://www.w3.org/2000/svg" class="show-mark" width="38" height="38" viewBox="0 0 40 40" aria-hidden="true" fill="none">
-                        <path fill="#ff632e" d="M2 12A10 10 0 0 1 12 2h16a10 10 0 0 1 10 10v12a10 10 0 0 1-10 10H17l-8 5v-6a10 10 0 0 1-7-9Z"/>
-                        <path stroke="white" stroke-width="2.8" stroke-linejoin="round" stroke-linecap="round" d="m13.5 13-5 5 5 5M26.5 13l5 5-5 5M22 11l-4 14"/>
-                    </svg>
+                    <span class="show-mark" aria-hidden="true"></span>
                     <span class="puock-text txt-logo tech-logo"><span class="w1">Interview</span> <span class="w2">Show</span></span>
                 </a>
                 <div class="d-none d-lg-block puock-links">

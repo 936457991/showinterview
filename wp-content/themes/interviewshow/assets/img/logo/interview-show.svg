@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <title>Interview Show · 问</title>
+  <path fill="#e54620" d="M11 2C17 2 21 1 29 1.5L51 1Q62 1 62 11V23Q63 28 62.5 36L63 52Q63 62 54 62L36 62.5Q33 62 26 62.6L12 63Q2 63 2 54L1 29Q1.7 23 1 17L1.5 11Q1 3 11 2Z"/>
+  <g fill="#fffaf0" transform="rotate(-1 32 32)">
+    <path d="M11 12L17 8 24 16 18 20ZM10 22H17V52L10 54ZM27 10H49Q54 10 54 15V47Q54 54 47 54H41L37 47H47V17H27Z"/>
+    <path fill-rule="evenodd" d="M27 22H37Q42 22 42 27V35Q42 40 37 40H31L22 47V27Q22 22 27 22ZM27.5 28V34H36.5V28Z"/>
+  </g>
+</svg>

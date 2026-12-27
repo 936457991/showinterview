@@ -436,6 +436,19 @@ function pk_breadcrumbs()
     return $out;
 }
 
+// Use the seal for the old site icon and for fresh installs. A new icon
+// selected in WordPress still takes precedence over the theme default.
+add_filter('get_site_icon_url', static function ($url, $size, $blog_id) {
+    if (is_admin() || ($blog_id && (int) $blog_id !== get_current_blog_id())) {
+        return $url;
+    }
+    if (get_option('site_icon') && !str_contains($url, 'cropped-WX20260701-154831')) {
+        return $url;
+    }
+    $size = in_array((int) $size, [32, 180, 192, 270], true) ? (int) $size : 512;
+    return get_theme_file_uri("assets/img/logo/interview-show-{$size}.png");
+}, 10, 3);
+
 /**
  * 返回图标信息
  *
@@ -444,6 +457,8 @@ function pk_breadcrumbs()
  * @date 2024-03-19
  */
 function pk_icon_mate() {
+    // wp_head() already outputs the appropriate sizes for a WordPress site icon.
+    if (has_site_icon()) return '';
     //获取icon地址
     $pk_icon = pk_get_option('favicon');
     //未设置返回空

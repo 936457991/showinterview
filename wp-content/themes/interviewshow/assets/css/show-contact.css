@@ -41,7 +41,7 @@
   font: 650 13px/24px ui-monospace, monospace;
   letter-spacing: .12em;
   margin-bottom: 16px;
-  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 24 24' stroke='%23ff632e' stroke-width='3'%3E%3Cpath d='M12 0v24M0 12h24M3.5 3.5l17 17m0-17-17 17'/%3E%3C/svg%3E") left center / 23px no-repeat;
+  background: var(--show-mark) left center / 24px no-repeat;
 }
 #page #post-title::after {
   content: "";
