@@ -181,32 +181,10 @@ function get_post_tags($class = '', $item_class = '')
 
 function pk_get_post_date()
 {
-    $time = get_post_time();
-    $c_time = time() - $time;
-    $day = 86400;
-    switch ($c_time) {
-        case $c_time < $day:
-            $res = __('近一天内',PUOCK);
-            break;
-        case $c_time < ($day * 2):
-            $res = __('近两天内',PUOCK);
-            break;
-        case $c_time < ($day * 3):
-            $res = __('近三天内',PUOCK);
-            break;
-        case $c_time < ($day * 4):
-            $res = __('四天前',PUOCK);
-            break;
-        case $c_time < ($day * 5):
-            $res = __('五天前',PUOCK);
-            break;
-        case $c_time < ($day * 6):
-            $res = __('六天前',PUOCK);
-            break;
-        default:
-            $res = date('Y-m-d', $time);
-    }
-    echo $res;
+    $age = max(0, time() - get_post_time('U', true));
+    $days = intdiv($age, DAY_IN_SECONDS);
+    $labels = ['近一天内', '近两天内', '近三天内', '三天前', '四天前', '五天前'];
+    echo esc_html(isset($labels[$days]) ? interviewshow_text($labels[$days]) : get_the_date('Y-m-d'));
 }
 
 //获取随机的bootstrap的颜色表示

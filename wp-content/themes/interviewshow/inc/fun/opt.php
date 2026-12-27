@@ -584,7 +584,9 @@ function pk_get_fixed_excerpt($post = null, $display_width = 120)
     // Avoid ending English snippets in the middle of a word.
     $trimmed = preg_replace('/\s+[A-Za-z0-9_\-]*$/u', '', rtrim($trimmed));
 
-    return esc_html(rtrim($trimmed, " \t\n\r\0\x0B,.;:!?，。；：！？、") . $suffix);
+    // A byte-based rtrim mask can strip part of the last Chinese character.
+    $trimmed = preg_replace('/[\s,.;:!?，。；：！？、]+$/u', '', $trimmed);
+    return esc_html($trimmed . $suffix);
 }
 
 

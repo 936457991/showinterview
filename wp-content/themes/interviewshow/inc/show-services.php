@@ -49,8 +49,6 @@ function interviewshow_service_copy($id) {
         '价格按钮' => '查看价格',
         '服务区标题' => '服务与价格',
         '价格提示' => '价格以美元计。预约前请确认辅导内容和时长。',
-        '展开全部' => '展开全部详情',
-        '收起全部' => '收起全部详情',
         '展开单项' => '展开服务详情',
         '收起单项' => '收起详情',
         '单项咨询' => '咨询这项服务',
@@ -100,16 +98,46 @@ add_action('enqueue_block_editor_assets', function () {
 // Normalize only the old calls to action while keeping the Page's URL and link attributes.
 function interviewshow_service_link_labels($html) {
     $labels = [
-        'Interview Show 服务介绍推荐直接查看' => '查看完整服务介绍与价格',
+        'Interview Show 服务介绍推荐直接查看' => '查看完整说明',
         '详细信息可点击这里查看' => '查看服务形式与价格',
-        '想快速瞭解 Interview Show 的服務，建議直接查看' => '查看完整服務介紹與價格',
-        'For a full overview of Interview Show services,' => 'View coaching options and pricing',
+        '想快速瞭解 Interview Show 的服務，建議直接查看' => '查看完整說明',
+        'For a full overview of Interview Show services,' => 'Read the full guide',
     ];
     return preg_replace_callback(
         '~(?:👉(?:&nbsp;|\s)*<strong>)?(Interview Show 服务介绍推荐直接查看|详细信息可点击这里查看|想快速瞭解 Interview Show 的服務，建議直接查看|For a full overview of Interview Show services,)(?:&nbsp;|\s)*(<a\b[^>]*>)(?:这里|這裡|start here)</a>[。.]?~u',
         static fn($m) => (str_starts_with($m[0], '👉') ? ' <strong>' : '') . $m[2] . $labels[$m[1]] . '</a>',
         $html
     );
+}
+
+// Headings and empty editor blocks alone do not warrant a disclosure button.
+function interviewshow_has_service_details($html) {
+    if (preg_match('/<(?:img|video|audio)\b/i', $html)) {
+        return true;
+    }
+    $body = preg_replace('~<h[1-6]\b[^>]*>.*?</h[1-6]>~is', '', $html);
+    $text = html_entity_decode(wp_strip_all_tags($body), ENT_QUOTES | ENT_HTML5, 'UTF-8');
+    return (bool) preg_match('/[^\s\p{Cf}]/u', $text);
+}
+
+// Prefer a complete sentence from the editor over cutting a word at the card edge.
+function interviewshow_service_excerpt($intro) {
+    $text = trim(html_entity_decode(wp_strip_all_tags($intro), ENT_QUOTES | ENT_HTML5, 'UTF-8'));
+    $limit = preg_match('/\p{Han}/u', $text) ? 65 : 130;
+    if (!preg_match('/^.{' . $limit . '}./us', $text)) {
+        return '';
+    }
+    if (preg_match('~<strong\b[^>]*>([^<]{20,})</strong>([。！？.!?]?)~iu', $intro, $match)) {
+        return html_entity_decode($match[1] . $match[2], ENT_QUOTES | ENT_HTML5, 'UTF-8');
+    }
+    $sentences = preg_split('/(?<=[。！？])\s*|(?<=[.!?])\s+/u', $text, 2, PREG_SPLIT_NO_EMPTY);
+    if (count($sentences) > 1) {
+        return $sentences[0];
+    }
+    if (preg_match('/^(.{20,65})，/u', $text, $match)) {
+        return $match[1] . '。';
+    }
+    return '';
 }
 
 // Each H2 starts a service. Keep lists, quotes and their inner blocks intact.

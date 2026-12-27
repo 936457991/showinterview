@@ -1,4 +1,4 @@
-<div class="p-block text-center">
+<div class="p-block text-center show-no-results">
     <p><?php echo esc_html(interviewshow_text('没有找到匹配的内容，换个公司名或关键词试试。')); ?></p>
     <?php if (is_search() && function_exists('pll_current_language') && pll_current_language() && pll_current_language() !== pll_default_language()):
         $search = add_query_arg('s', rawurlencode(get_search_query(false)), pll_home_url(pll_default_language()));
