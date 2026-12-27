@@ -33,7 +33,8 @@ class Puock {
             replyId: null
         },
         instance: {},
-        modalStorage: {}
+        modalStorage: new Map(),
+        modalIndex: 0
     }
 
     // 全局一次加载或注册的事件
@@ -418,10 +419,13 @@ class Puock {
 
     initReadProgress() {
         const readProgress = $("#page-read-progress .progress-bar");
-        document.addEventListener('scroll', () => {
+        if (this.updateReadProgress) document.removeEventListener('scroll', this.updateReadProgress);
+        if (!readProgress.length) return;
+        this.updateReadProgress = () => {
             const a = window.scrollY / (document.documentElement.scrollHeight - window.innerHeight) * 100;
             readProgress.attr("style", "width:" + a.toFixed(0) + "%");
-        });
+        };
+        document.addEventListener('scroll', this.updateReadProgress, {passive: true});
     }
 
     tooltipInit(el = $("[data-bs-toggle=\"tooltip\"]")) {
@@ -889,16 +893,13 @@ class Puock {
             const title = el.attr("title") || el.data("title") || '提示';
             const url = el.data("url");
             const onceLoad = el.data("once-load")
-            const id = SparkMD5.hash(url)
-            if (onceLoad && this.data.modalStorage[id]) {
-                this.modalLoadRender(id, this.data.modalStorage[id], title, noTitle, noPadding)
+            // The URL is the cache key. Only the rendered dialog needs a DOM-safe ID.
+            const id = ++this.data.modalIndex
+            if (onceLoad && this.data.modalStorage.has(url)) {
+                this.modalLoadRender(id, this.data.modalStorage.get(url), title, noTitle, noPadding)
             } else {
                 this.getRemoteHtmlNode(url, (res) => {
-                    if (onceLoad) {
-                        if (!this.data.modalStorage[id]) {
-                            this.data.modalStorage[id] = res;
-                        }
-                    }
+                    if (onceLoad) this.data.modalStorage.set(url, res)
                     this.modalLoadRender(id, res, title, noTitle, noPadding)
                 })
             }

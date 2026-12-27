@@ -9,8 +9,16 @@ $content = ABSPATH . 'wp-content/';
 $mu      = $content . 'mu-plugins/';
 $errors  = array();
 
-foreach ( array( 'interviewshow.php', 'interviewshow/articles.php', 'interviewshow/article.css', 'interviewshow/code.js' ) as $file ) {
-	$path = $mu . $file;
+foreach ( array(
+	'mu-plugins/interviewshow.php',
+	'mu-plugins/interviewshow/articles.php',
+	'mu-plugins/interviewshow/article.css',
+	'mu-plugins/interviewshow/code.js',
+	'themes/interviewshow/assets/dist/js/libs.min.js',
+	'themes/interviewshow/assets/dist/js/prism-bundle.min.js',
+	'themes/interviewshow/assets/dist/js/puock.min.js',
+) as $file ) {
+	$path = $content . $file;
 	if ( ! is_file( $path ) || ! is_readable( $path ) || ! filesize( $path ) ) {
 		$errors[] = '文件缺失、为空或不可读 ' . $file;
 	}

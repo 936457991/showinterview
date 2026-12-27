@@ -59,18 +59,16 @@ gulp.task('lib_style', function () {
         .pipe(gulp.dest(_dist + '/style'))
 })
 
-gulp.task('lib_script', function () {
-    // IMPORTANT:
-    // - We build libs.min.js by concatenating already-minified vendor files in a fixed order.
-    // - Exclude Highlight.js (deprecated after Prism migration).
-    // - Keep Prism included and ordered (core -> languages -> plugins) to avoid runtime errors.
-    // - Do NOT uglify here (double-minify is unnecessary and can break sourcemap boundaries).
-    const libsOrdered = [
-        "assets/libs/basic/bootstrap/bootstrap.bundle.min.js",
-        "assets/libs/basic/clipboard.min.js",
-        "assets/libs/basic/js.cookie.min.js",
+// Concatenate vendor files without re-minifying. A missing dependency should fail the build.
+function vendorBundle(name, files) {
+    return gulp.src(files)
+        .pipe(concat(name, { newLine: "\n" }))
+        .pipe(gulp.dest(_dist + '/js'))
+}
 
-        // Prism core + languages (keep dependencies order)
+gulp.task('lib_script', gulp.parallel(function prism() {
+    // Core, languages and plugins must execute in this order.
+    return vendorBundle('prism-bundle.min.js', [
         "assets/libs/basic/prism/prism.min.js",
         "assets/libs/basic/prism/prism-markup.min.js",
         "assets/libs/basic/prism/prism-css.min.js",
@@ -81,7 +79,12 @@ gulp.task('lib_script', function () {
         "assets/libs/basic/prism/prism-c.min.js",
         "assets/libs/basic/prism/prism-cpp.min.js",
         "assets/libs/basic/prism/prism-line-numbers.min.js",
-
+    ])
+}, function shared() {
+    return vendorBundle('libs.min.js', [
+        "assets/libs/basic/bootstrap/bootstrap.bundle.min.js",
+        "assets/libs/basic/clipboard.min.js",
+        "assets/libs/basic/js.cookie.min.js",
         "assets/libs/basic/instantclick.min.js",
         "assets/libs/basic/lozad.min.js",
         "assets/libs/basic/ripple/ripple.min.js",
@@ -89,12 +92,8 @@ gulp.task('lib_script', function () {
         "assets/libs/basic/theia-sticky-sidebar/theia-sticky-sidebar.min.js",
         "assets/libs/basic/toastify/toastify.js",
         "assets/libs/basic/viewer/viewer.min.js",
-    ];
-
-    return gulp.src(libsOrdered, { allowEmpty: true })
-        .pipe(concat("libs.min.js", { newLine: "\n" }))
-        .pipe(gulp.dest(_dist + '/js'))
-})
+    ])
+}))
 
 gulp.task('script', function () {
     return gulp.src(_core_script)
