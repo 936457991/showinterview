@@ -170,14 +170,7 @@ function prepare_images( $html, $article ) {
 function register_article_features() {
 	if ( ! is_singular( 'post' ) ) {
 		if ( is_front_page() ) {
-			add_filter( 'the_content', static function ( $html ) {
-				// Keep the first section and its TOC position if it repeats the page title.
-				if ( in_the_loop() && is_main_query() && get_the_ID() === get_queried_object_id() ) {
-					$title = preg_quote( esc_html( get_the_title() ), '~' );
-					$html  = preg_replace( '~^(\s*<h2\b[^>]*>)\s*' . $title . '\s*</h2>~u', '${1}团队经验与辅导方式</h2>', $html, 1 );
-				}
-				return prepare_images( $html, false );
-			}, 25 );
+			add_filter( 'the_content', static fn( $html ) => prepare_images( $html, false ), 25 );
 		}
 		return;
 	}
