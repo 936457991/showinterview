@@ -109,17 +109,38 @@
 		font-size: 11px;
 	}
 
-	.wp-list-table.posts:has(#the-list.is-grouped) {
-		table-layout: auto;
-	}
-
-	.wp-list-table.posts:has(#the-list.is-grouped) .column-title {
-		width: 35%;
+	/* Leave the title the remaining width, including space from hidden columns. */
+	.wp-list-table.posts.fixed :is(.column-author, .column-categories, .column-tags) {
+		box-sizing: border-box;
+		width: 7.5%;
+		padding-inline: 6px;
 		overflow-wrap: anywhere;
 	}
 
-	.wp-list-table.posts:has(#the-list.is-grouped) :is(.column-author, .column-categories, .column-tags) {
-		width: 8%;
+	.wp-list-table.posts.fixed .column-date {
+		box-sizing: border-box;
+		width: 10%;
+	}
+
+	.wp-list-table.posts.fixed .column-comments {
+		box-sizing: border-box;
+		width: 3.8em;
+	}
+
+	.wp-list-table.posts.fixed [class*="column-language_"] {
+		box-sizing: border-box;
+		width: 2.75em;
+		padding-inline: 5px;
+		text-align: center;
+	}
+
+	.wp-list-table.posts.fixed .column-aioseo-details {
+		box-sizing: border-box;
+		width: 22%;
+	}
+
+	.wp-list-table.posts.fixed .row-title {
+		word-break: normal;
 		overflow-wrap: anywhere;
 	}
 }

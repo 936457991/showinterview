@@ -35,6 +35,18 @@ function order_language_columns( $columns ) {
 add_filter( 'manage_edit-post_columns', __NAMESPACE__ . '\\order_language_columns', 110 );
 add_filter( 'manage_edit-page_columns', __NAMESPACE__ . '\\order_language_columns', 110 );
 
+// Column widths also apply to filtered lists and pages with no translation groups.
+add_action( 'admin_enqueue_scripts', static function ( $hook ) {
+	if ( 'edit.php' !== $hook || 'interviewshow' !== get_template()
+		|| ! in_array( get_current_screen()->id, array( 'edit-post', 'edit-page' ), true ) ) {
+		return;
+	}
+	$file = 'interviewshow/translation-rows.css';
+	if ( is_readable( __DIR__ . '/' . $file ) ) {
+		wp_enqueue_style( 'interviewshow-translation-rows', plugins_url( $file, __FILE__ ), array( 'list-tables' ), filemtime( __DIR__ . '/' . $file ) );
+	}
+} );
+
 add_action( 'load-edit.php', static function () {
 	$screen = get_current_screen();
 	if ( 'interviewshow' !== get_template() || ! in_array( $screen->id, array( 'edit-post', 'edit-page' ), true )
@@ -116,7 +128,6 @@ add_action( 'load-edit.php', static function () {
 function register_rows( $post_type, $children ) {
 	add_action( 'admin_enqueue_scripts', static function () {
 		$path = 'interviewshow/translation-rows';
-		wp_enqueue_style( 'interviewshow-translation-rows', plugins_url( "$path.css", __FILE__ ), array( 'list-tables' ), filemtime( __DIR__ . "/$path.css" ) );
 		wp_enqueue_script( 'interviewshow-translation-rows', plugins_url( "$path.js", __FILE__ ), array( 'inline-edit-post' ), filemtime( __DIR__ . "/$path.js" ), true );
 	} );
 
