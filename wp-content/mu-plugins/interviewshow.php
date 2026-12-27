@@ -9,6 +9,7 @@ namespace InterviewShow\Site;
 defined( 'ABSPATH' ) || exit;
 
 const SHOW_BRAND = 'Interview Show';
+const GOOGLE_ADS_ID = 'AW-18658501297';
 const SHOW_ROUTES = array(
 	'contact_us' => 'contactus',
 	'price'      => 'services',
@@ -127,6 +128,33 @@ function public_byline( $name ) {
 	return is_string( $name ) && is_email( trim( $name ) ) ? SHOW_BRAND : $name;
 }
 
+function enqueue_google_ads_tag() {
+	// Keep local copies, previews and staging traffic out of Google Ads.
+	if ( 'production' !== wp_get_environment_type() || is_preview() || is_customize_preview()
+		|| ! in_array( wp_parse_url( home_url(), PHP_URL_HOST ), array( 'interviewshow.com', 'www.interviewshow.com' ), true ) ) {
+		return;
+	}
+
+	// The theme also allows administrators to paste tracking snippets.
+	if ( function_exists( 'pk_get_option' ) ) {
+		foreach ( array( 'tj_code_header', 'tj_code_footer' ) as $option ) {
+			if ( str_contains( (string) pk_get_option( $option, '' ), GOOGLE_ADS_ID ) ) {
+				return;
+			}
+		}
+	}
+
+	wp_enqueue_script( 'interviewshow-google-ads', 'https://www.googletagmanager.com/gtag/js?id=' . GOOGLE_ADS_ID, array(), null, array( 'strategy' => 'async' ) );
+	wp_add_inline_script(
+		'interviewshow-google-ads',
+		"window.dataLayer = window.dataLayer || [];\n" .
+		"window.gtag = window.gtag || function(){window.dataLayer.push(arguments);};\n" .
+		"gtag('js', new Date());\n" .
+		"gtag('config', " . wp_json_encode( GOOGLE_ADS_ID ) . ');',
+		'before'
+	);
+}
+
 // Keep author email addresses out of public bylines and structured data.
 add_action( 'wp', static function () {
 	if ( is_admin() || wp_is_json_request() || ! is_interview_show() ) {
@@ -155,6 +183,8 @@ add_action( 'wp', static function () {
 	if ( is_admin() || is_feed() || is_embed() || wp_is_json_request() || ! is_interview_show() ) {
 		return;
 	}
+
+	add_action( 'wp_enqueue_scripts', __NAMESPACE__ . '\\enqueue_google_ads_tag' );
 
 	if ( function_exists( __NAMESPACE__ . '\\register_article_features' ) ) {
 		register_article_features();
