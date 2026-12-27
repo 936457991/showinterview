@@ -326,13 +326,20 @@ function save_translation( $post, $lang, $id, $fields = array(), $description = 
 				throw new RuntimeException( '译文未能发布，请重试。' );
 			}
 		}
-		if ( ! $existing && (
-			get_post( $id )->post_title !== $fields['post_title'] ||
-			(int) get_post_thumbnail_id( $id ) !== (int) get_post_thumbnail_id( $post ) ||
-			(int) pll_get_post( $post->ID, $lang ) !== (int) $id ||
-			( $publish && comparable_permalink( get_permalink( $id ) ) !== comparable_permalink( untrailingslashit( get_option( 'home' ) ) . '/' . $lang . '/' . source_uri( $post ) ) )
-		) ) {
-			throw new RuntimeException( '目标文章标题、封面、语言或固定链接不一致。' );
+		if ( ! $existing ) {
+			if ( get_post( $id )->post_title !== $fields['post_title'] ) {
+				throw new RuntimeException( '目标文章标题与译稿不一致。' );
+			}
+			if ( (int) get_post_thumbnail_id( $id ) !== (int) get_post_thumbnail_id( $post ) ) {
+				throw new RuntimeException( '目标文章封面与原文不一致。' );
+			}
+			if ( (int) pll_get_post( $post->ID, $lang ) !== (int) $id ) {
+				throw new RuntimeException( '目标文章语言关联不一致。' );
+			}
+			$expected = untrailingslashit( get_option( 'home' ) ) . '/' . $lang . '/' . source_uri( $post );
+			if ( $publish && comparable_permalink( get_permalink( $id ) ) !== comparable_permalink( $expected ) ) {
+				throw new RuntimeException( '目标文章固定链接与原文路径不一致。' );
+			}
 		}
 		if ( false === $wpdb->query( 'COMMIT' ) ) {
 			throw new RuntimeException( '保存译文失败。' );
