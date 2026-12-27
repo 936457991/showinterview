@@ -33,6 +33,17 @@ if (is_home() || is_category()): ?>
         <?php get_template_part('templates/show-search'); ?>
     </div>
 <?php endif; ?>
+<?php if ($show_blog && !have_posts() && function_exists('pll_get_post') && pll_current_language() !== pll_default_language()):
+    $original = pll_get_post(get_queried_object_id(), pll_default_language());
+    if ($original && get_post_status($original) === 'publish'): ?>
+        <div class="p-block text-center mt15">
+            <p><?php echo get_locale() === 'zh_TW' ? '目前的面試案例以簡體中文刊登，可依公司、職缺或關鍵字搜尋。' : 'Interview guides are currently available in Simplified Chinese. Search by company, role or keyword.'; ?></p>
+            <a class="show-primary" hreflang="zh-CN" href="<?php echo esc_url(get_permalink($original)); ?>"><?php
+                echo get_locale() === 'zh_TW' ? '瀏覽簡體中文面試案例' : 'Browse guides in Simplified Chinese';
+            ?> →</a>
+        </div>
+    <?php endif; ?>
+<?php endif; ?>
 <div id="posts"<?php if ($case_list): ?> class="show-blog"<?php endif; ?> style="--show-offset:<?php echo absint(max(0, (int) get_query_var('paged', 1) - 1) * (int) get_query_var('posts_per_page')); ?>">
     <div class="<?php if(!pk_post_style_list()){echo 'row';} ?> mr-0 ml-0">
         <?php
