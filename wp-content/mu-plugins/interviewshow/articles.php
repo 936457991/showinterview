@@ -18,7 +18,44 @@ add_action( 'pre_get_posts', static function ( $query ) {
 	}
 } );
 
-// Keep the original company aliases, then match the first word of other English titles.
+// Display only known names at the start of a title, never a guessed first word.
+function article_company( $title ) {
+	$companies = 'Coinbase|Stripe|OKX|Databricks|BCG X|BCG|WeRide|Ramp|Circle|PayPal|DRW|Citadel|Barclays'
+		. '|Pure Storage|Box|Splunk|Virtu Financial|HRT|xAI|SIG|eBay|Pinterest|Palantir|NVIDIA|Apple'
+		. '|IMC|DoorDash|BlackRock|Uber|Meta|Salesforce|Cisco|Anthropic|IBM|ByteDance|Scale AI|Microsoft'
+		. '|QRT|Jane Street|TSMC|McKinsey|Amazon|Snowflake|Google|Goldman Sachs|Capital One|Intuit|OpenAI'
+		. '|TikTok|Hudson River Trading|Waymo|Two Sigma|Walmart|Roblox|LinkedIn|Visa|Weee!|Netflix'
+		. '|Akuna Capital|Airbnb|Oracle|Rippling|Spotify|JPMorgan|Optiver|Starbucks|Matroid|Zoom|SoFi'
+		. '|Bloomberg|Shopify|Expedia|Cloudflare|Snapchat|HSBC';
+	return preg_match( '/^(?:20\d\d\s+)?(' . $companies . ')(?![a-z0-9])/i', trim( $title ), $match ) ? $match[1] : '';
+}
+
+add_action( 'interviewshow_article_meta', static function ( $post ) {
+	$types = array( 'oa' => 'OA 笔试', 'vo' => 'VO 面试', 'guide' => '求职指南' );
+	$category = '';
+	foreach ( get_the_category( $post->ID ) as $term ) {
+		if ( isset( $types[ $term->slug ] ) ) {
+			$category = $types[ $term->slug ];
+			break;
+		}
+	}
+	$title = $post->post_title;
+	$company = article_company( $title );
+	$role = '';
+	if ( preg_match( '/\b(?:SWE|SDE|MLE|Software Engineer|Data Scientist|Data Analyst|AI Engineer|Machine Learning Engineer)(?:\s+(?:Intern(?:ship)?|NG|New Grad))?\b/i', $title, $match ) ) {
+		$role = $match[0];
+	}
+	echo '<div class="article-facts">';
+	if ( $category ) {
+		echo '<span class="article-type">' . esc_html( $category ) . '</span>';
+	}
+	foreach ( array_filter( array( $company, $role ) ) as $label ) {
+		echo '<span>' . esc_html( $label ) . '</span>';
+	}
+	echo '<time datetime="' . esc_attr( get_the_date( 'c', $post ) ) . '">' . esc_html( get_the_date( 'Y-m-d', $post ) ) . '</time></div>';
+} );
+
+// Keep the original aliases and prefer complete company names for multi-word titles.
 function company_patterns( $title ) {
 	global $wpdb;
 	foreach ( array(
@@ -27,6 +64,7 @@ function company_patterns( $title ) {
 		array( 'Microsoft', '微软', '微軟' ),
 		array( 'Stripe' ),
 		array( 'TikTok' ),
+		array( 'Hudson River Trading', 'HRT' ),
 	) as $names ) {
 		foreach ( $names as $name ) {
 			if ( false !== stripos( $title, $name ) ) {
@@ -34,7 +72,8 @@ function company_patterns( $title ) {
 			}
 		}
 	}
-	return preg_match( '/^[A-Za-z][A-Za-z0-9.]+/', trim( $title ), $m ) ? array( $wpdb->esc_like( $m[0] ) . '%' ) : array();
+	$company = article_company( $title );
+	return $company ? array( $wpdb->esc_like( $company ) . ' %' ) : array();
 }
 
 function related_articles( $post ) {
@@ -70,7 +109,8 @@ function related_articles( $post ) {
 	}
 
 	$html = '<section class="interviewshow-reading"><h2>延伸阅读</h2><ul>';
-	foreach ( wp_list_sort( $posts, array( 'post_date' => 'DESC', 'ID' => 'DESC' ) ) as $item ) {
+	// Both queries are newest first. A global sort would demote same-company articles.
+	foreach ( $posts as $item ) {
 		// Refresh this cached page when a linked article changes title, URL or visibility.
 		do_action( 'litespeed_tag_add_post', (int) $item->ID );
 		$html .= '<li><a href="' . esc_url( get_permalink( $item ) ) . '">' . esc_html( get_the_title( $item ) ) . '</a></li>';
@@ -84,14 +124,38 @@ function prepare_images( $html, $article ) {
 	while ( $tags->next_tag( 'IMG' ) ) {
 		if ( $lead ) {
 			$tags->add_class( 'interviewshow-lead' );
+			$tags->set_attribute( 'data-no-lazy', '1' );
 			$tags->set_attribute( 'loading', 'eager' );
 			$tags->set_attribute( 'fetchpriority', 'high' );
 		} else {
 			$tags->set_attribute( 'loading', 'lazy' );
 			$tags->remove_attribute( 'fetchpriority' );
 		}
+		if ( $article && ! $tags->get_attribute( 'width' ) && ! $tags->get_attribute( 'height' ) ) {
+			$src = (string) $tags->get_attribute( 'src' );
+			$size = false;
+			if ( preg_match( '/\bwp-image-(\d+)\b/', (string) $tags->get_attribute( 'class' ), $m ) ) {
+				$meta = wp_get_attachment_metadata( (int) $m[1] );
+				if ( $meta ) {
+					$size = wp_image_src_get_dimensions( rawurldecode( $src ), $meta, (int) $m[1] );
+				}
+			}
+			if ( $size && $size[0] && $size[1] ) {
+				$tags->set_attribute( 'width', $size[0] );
+				$tags->set_attribute( 'height', $size[1] );
+			}
+		}
 		if ( $tags->get_attribute( 'srcset' ) ) {
-			$sizes = $article ? '(max-width: 768px) 92vw, (max-width: 1200px) 62vw, 740px' : '(max-width: 767px) 88vw, 280px';
+			$sizes = '(max-width: 767px) 88vw, 280px';
+			if ( $article ) {
+				// Respect the size selected in the editor even when wider variants exist.
+				$width = (int) $tags->get_attribute( 'width' );
+				if ( preg_match( '/(?:^|;)\s*width\s*:\s*(\d+(?:\.\d+)?)px\b/i', (string) $tags->get_attribute( 'style' ), $match ) ) {
+					$width = (int) $match[1];
+				}
+				$limit = min( 820, $width ?: 820 ) . 'px';
+				$sizes = "(max-width: 575px) min($limit, 90vw), (max-width: 991px) min($limit, 90vw - 64px), min($limit, 62vw)";
+			}
 			$tags->set_attribute( 'sizes', ( $lead ? '' : 'auto, ' ) . $sizes );
 		}
 		$lead = false;
@@ -157,8 +221,8 @@ function register_article_features() {
 			return;
 		}
 		wp_enqueue_style( 'interviewshow-article', plugins_url( 'article.css', __FILE__ ), array(), filemtime( $style ) );
-		if ( is_readable( $script ) ) {
-			wp_enqueue_script( 'interviewshow-code', plugins_url( 'code.js', __FILE__ ), array(), filemtime( $script ), true );
+		if ( is_readable( $script ) && preg_match( '/<pre\b/i', get_post_field( 'post_content', get_queried_object_id() ) ) ) {
+			wp_enqueue_script( 'interviewshow-code', plugins_url( 'code.js', __FILE__ ), array( 'jquery' ), filemtime( $script ), true );
 		}
 	}, 30 );
 }

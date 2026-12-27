@@ -1,4 +1,4 @@
-<?php if (pk_is_checked('use_post_menu')) get_template_part('templates/module', 'menus') ?>
+<?php if (!is_singular('post') && pk_is_checked('use_post_menu')) get_template_part('templates/module', 'menus') ?>
 <!--返回顶部和底部-->
 <div id="rb-float-actions">
     <?php echo apply_filters('pk_rb_float_actions','') ?>
@@ -40,10 +40,12 @@
         
         if (!tocContent) return;
         
-        const contentArea = document.querySelector('.entry-content, .content-main');
+        const contentArea = document.querySelector('#post-main .content-main, #post-main .entry-content');
         if (!contentArea) return;
         
-        const headings = contentArea.querySelectorAll('h1, h2, h3, h4');
+        const outline = document.querySelector('#post-main .article-outline');
+        const headings = Array.from(contentArea.querySelectorAll('h1, h2, h3, h4'))
+            .filter(h => h.textContent.trim() && !h.closest('.interviewshow-reading'));
         
         // 如果没有标题，显示替代内容
         if (headings.length === 0) {
@@ -58,24 +60,44 @@
         
         const list = document.createElement('ul');
         headings.forEach((heading, index) => {
-            if (!heading.id) heading.id = `toc-heading-${index}`;
+            if (!heading.id || document.getElementById(heading.id) !== heading) {
+                let id = `toc-heading-${index}`;
+                while (document.getElementById(id)) id += '-section';
+                heading.id = id;
+            }
             const item = document.createElement('li');
             item.className = 'toc-' + heading.tagName.toLowerCase();
             const link = document.createElement('a');
             link.className = 'toc-link';
-            link.href = '#' + heading.id;
+            link.href = '#' + encodeURIComponent(heading.id);
             link.textContent = heading.textContent.trim();
             link.addEventListener('click', event => {
-                event.preventDefault();
-                heading.scrollIntoView({
-                    behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth'
-                });
+                if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+                // Let the browser keep fragment history and resolve the final scroll position.
+                if (outline) outline.open = false;
             });
             item.appendChild(link);
             list.appendChild(item);
         });
-        tocContent.replaceChildren(list);
+        if (outline) {
+            const mobile = window.matchMedia('(max-width: 991.98px)');
+            const nav = outline.querySelector('nav');
+            outline.querySelector('.outline-count').textContent = headings.length + ' 节';
+            outline.hidden = false;
+            const placeList = () => {
+                outline.open = false;
+                (mobile.matches ? nav : tocContent).replaceChildren(list);
+            };
+            placeList();
+            mobile.addEventListener('change', placeList);
+        } else {
+            tocContent.replaceChildren(list);
+        }
         initScrollSpy(headings, list.querySelectorAll('.toc-link'));
+        if (outline && location.hash) {
+            const target = headings.find(h => '#' + encodeURIComponent(h.id) === location.hash);
+            if (target) requestAnimationFrame(() => target.scrollIntoView());
+        }
     }
 
     function initScrollSpy(headings, links) {
@@ -85,9 +107,11 @@
             ticking = false;
             let next = headings.length - 1;
             let start = 0;
+            const activationTop = (parseFloat(getComputedStyle(headings[0]).scrollMarginTop) || 96) + 1;
             while (start < next) {
                 const mid = Math.ceil((start + next) / 2);
-                if (headings[mid].getBoundingClientRect().top <= 104) start = mid;
+                // The browser rounds the scroll offset to whole pixels.
+                if (headings[mid].getBoundingClientRect().top <= activationTop) start = mid;
                 else next = mid - 1;
             }
             if (active === next) return;
@@ -98,6 +122,14 @@
             active = next;
             links[active].classList.add('active');
             links[active].setAttribute('aria-current', 'location');
+            const pane = links[active].closest('#post-toc-content');
+            if (pane && pane.clientHeight) {
+                const link = links[active].getBoundingClientRect();
+                const bounds = pane.getBoundingClientRect();
+                if (link.top < bounds.top || link.bottom > bounds.bottom) {
+                    pane.scrollTop += link.top - bounds.top - pane.clientHeight / 3;
+                }
+            }
         }
 
         function scheduleUpdate() {
@@ -108,6 +140,7 @@
 
         window.addEventListener('scroll', scheduleUpdate, { passive: true });
         window.addEventListener('resize', scheduleUpdate, { passive: true });
+        window.addEventListener('load', scheduleUpdate, { once: true });
         update();
     }
 

@@ -18,6 +18,18 @@
                  class="col-lg-10 col-md-12 <?php pk_open_box_animated('animated fadeInLeft') ?> ">
                 <div class="p-block">
                     <div><h1 id="post-title" class="mb-0 puock-text t-xxl"><?php the_title() ?></h1></div>
+                    <?php if (!post_password_required()): ?>
+                        <?php do_action('interviewshow_article_meta', get_post()); ?>
+                        <details class="article-outline d-lg-none" hidden>
+                            <summary>
+                                <svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true">
+                                    <path d="M2 4h2m3 0h11M2 10h2m3 0h11M2 16h2m3 0h11"/>
+                                </svg>
+                                文章目录 <span class="outline-count"></span>
+                            </summary>
+                            <nav class="toc-content" aria-label="文章目录"></nav>
+                        </details>
+                    <?php endif; ?>
                     <div class="options p-flex-sbc mt20">
                         <div>
                             <?php if (is_user_logged_in() && current_user_can('edit_post', $post->ID)): ?>

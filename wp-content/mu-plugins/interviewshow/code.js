@@ -1,33 +1,77 @@
 (() => {
-	function init() {
-		document.querySelectorAll('#post-main .content-main pre').forEach(pre => {
-			if (pre.closest('details') || pre.matches('.wp-block-verse, .wp-block-preformatted')) return;
-			if (pre.nextElementSibling?.classList.contains('interviewshow-toggle')) return;
-			const lines = pre.textContent.trimEnd().split(/\r\n?|\n/).length;
-			if (lines <= 12) return;
+	// Run after the theme's highlighting pass so Prism keeps its own IDs and line numbers.
+	function enhance(pre, index) {
+		if (pre.closest('.article-code') || pre.matches('.wp-block-verse, .wp-block-preformatted')) return;
+		const code = pre.querySelector('code') || pre;
+		if (code.matches('.katex, .latex, .flowchart, .math')) return;
+		const original = code.cloneNode(true);
+		original.querySelectorAll('.line-numbers-rows, .line-highlight').forEach(el => el.remove());
+		const text = original.textContent;
+		if (!text.trim()) return;
+		const lines = text.trimEnd().split(/\r\n?|\n/).length;
+		const foldable = lines > 12 && !pre.closest('details');
+		const language = /\blang(?:uage)?-([\w+#-]+)/i.exec(code.className + ' ' + pre.className)?.[1];
+		const box = document.createElement('div');
+		box.className = 'article-code';
+		const toolbar = pre.previousElementSibling;
+		if (toolbar?.matches('.pk-code-tools')) toolbar.remove();
+		pre.before(box);
+		const bar = document.createElement('div');
+		bar.className = 'article-code-bar';
+		const label = document.createElement('span');
+		label.textContent = (language && !/^(?:default|none|plain|plaintext)$/.test(language)
+			? language.toUpperCase() : '代码') + ' · ' + lines + ' 行';
+		const copy = document.createElement('button');
+		copy.type = 'button';
+		copy.textContent = '复制代码';
+		copy.setAttribute('aria-live', 'polite');
+		bar.append(label, copy);
+		box.append(bar, pre);
+		if (!pre.id) pre.id = 'article-code-' + index;
+		pre.tabIndex = 0;
 
-			const button = document.createElement('button');
-			button.type = 'button';
-			button.className = 'interviewshow-toggle';
-			// The theme assigns IDs to highlighted code blocks and uses them for copying.
-			if (pre.id) button.setAttribute('aria-controls', pre.id);
-
-			function setExpanded(expanded) {
-				pre.classList.toggle('interviewshow-folded', !expanded);
-				button.setAttribute('aria-expanded', String(expanded));
-				button.textContent = expanded ? '收起代码' : '展开代码（共 ' + lines + ' 行）';
-			}
-
-			button.addEventListener('click', () => {
-				const expand = button.getAttribute('aria-expanded') === 'false';
-				setExpanded(expand);
-				if (!expand && pre.getBoundingClientRect().top < 0) pre.scrollIntoView({ block: 'start' });
+		function expand(open) {
+			pre.classList.toggle('interviewshow-folded', !open);
+			toggle.setAttribute('aria-expanded', String(open));
+			toggle.textContent = open ? '收起代码' : '展开全部 ' + lines + ' 行';
+		}
+		const toggle = document.createElement('button');
+		if (foldable) {
+			toggle.type = 'button';
+			toggle.className = 'interviewshow-toggle';
+			toggle.setAttribute('aria-controls', pre.id);
+			toggle.addEventListener('click', () => {
+				const open = toggle.getAttribute('aria-expanded') === 'false';
+				expand(open);
+				if (!open && box.getBoundingClientRect().top < 0) box.scrollIntoView();
 			});
-			pre.after(button);
-			setExpanded(false);
+			box.append(toggle);
+			expand(false);
+		}
+
+		let timer;
+		copy.addEventListener('click', async () => {
+			clearTimeout(timer);
+			try {
+				await navigator.clipboard.writeText(text);
+				copy.textContent = '已复制';
+			} catch {
+				if (foldable) expand(true);
+				const range = document.createRange();
+				range.selectNodeContents(code);
+				const selection = window.getSelection();
+				selection.removeAllRanges();
+				selection.addRange(range);
+				copy.textContent = '已选中，请手动复制';
+			}
+			timer = setTimeout(() => { copy.textContent = '复制代码'; }, 3000);
 		});
 	}
 
-	if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init, { once: true });
+	function init() {
+		document.querySelectorAll('#post-main .content-main pre').forEach(enhance);
+	}
+	if (window.jQuery) window.jQuery(init);
+	else if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init, { once: true });
 	else init();
 })();
