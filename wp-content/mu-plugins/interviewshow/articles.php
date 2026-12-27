@@ -26,7 +26,7 @@ function article_company( $title ) {
 		. '|QRT|Jane Street|TSMC|McKinsey|Amazon|Snowflake|Google|Goldman Sachs|Capital One|Intuit|OpenAI'
 		. '|TikTok|Hudson River Trading|Waymo|Two Sigma|Walmart|Roblox|LinkedIn|Visa|Weee!|Netflix'
 		. '|Akuna Capital|Airbnb|Oracle|Rippling|Spotify|JPMorgan|Optiver|Starbucks|Matroid|Zoom|SoFi'
-		. '|Bloomberg|Shopify|Expedia|Cloudflare|Snapchat|HSBC';
+		. '|Bloomberg|Shopify|Expedia|Cloudflare|Snapchat|HSBC|Virtu';
 	return preg_match( '/^(?:20\d\d\s+)?(' . $companies . ')(?![a-z0-9])/i', trim( $title ), $match ) ? $match[1] : '';
 }
 
@@ -67,6 +67,7 @@ function company_patterns( $title ) {
 		array( 'Stripe' ),
 		array( 'TikTok' ),
 		array( 'Hudson River Trading', 'HRT' ),
+		array( 'Virtu Financial', 'Virtu ' ),
 	) as $names ) {
 		foreach ( $names as $name ) {
 			if ( false !== stripos( $title, $name ) ) {
@@ -75,51 +76,21 @@ function company_patterns( $title ) {
 		}
 	}
 	$company = article_company( $title );
-	return $company ? array( $wpdb->esc_like( $company ) . ' %' ) : array();
+	if ( ! $company ) {
+		return array();
+	}
+	$name = $wpdb->esc_like( $company );
+	return array( $name . ' %', '20__ ' . $name . ' %' );
 }
 
-function related_articles( $post ) {
-	$args = array(
-		'post_type'              => 'post',
-		'post_status'            => 'publish',
-		'has_password'           => false,
-		'post__not_in'           => array( $post->ID ),
-		'posts_per_page'         => 3,
-		'orderby'                => array( 'date' => 'DESC', 'ID' => 'DESC' ),
-		'suppress_filters'       => false,
-		'ignore_sticky_posts'    => true,
-		// Only titles and permalinks are shown. Category-based links still need terms.
-		'update_post_meta_cache' => false,
-		'update_post_term_cache' => str_contains( get_option( 'permalink_structure' ), '%category%' ),
-	);
-	if ( function_exists( 'pll_current_language' ) && pll_current_language() ) {
-		$args['lang'] = pll_current_language();
-	}
-	$patterns = company_patterns( $post->post_title );
-	$posts    = array();
-	if ( $patterns ) {
-		// Limit the title search in SQL instead of loading the entire article index.
-		$posts = get_posts( $args + array( 'interviewshow_titles' => $patterns ) );
-	}
-	if ( count( $posts ) < 3 ) {
-		$terms = get_the_terms( $post, 'category' );
-		if ( $terms && ! is_wp_error( $terms ) ) {
-			$categories = wp_list_pluck( $terms, 'term_id' );
-			$args['posts_per_page'] -= count( $posts );
-			$args['post__not_in'] = array_merge( $args['post__not_in'], wp_list_pluck( $posts, 'ID' ) );
-			$posts = array_merge( $posts, get_posts( $args + array( 'category__in' => $categories ) ) );
-		}
-	}
-	if ( ! $posts ) {
-		$posts = get_posts( $args );
-	}
+function related_articles( $post, $exclude, $linked ) {
+	$posts = related_posts( $post, $exclude, $linked );
 	if ( ! $posts ) {
 		return '';
 	}
 
 	$heading = function_exists( 'interviewshow_text' ) ? interviewshow_text( '延伸阅读' ) : '延伸阅读';
 	$html = '<section class="interviewshow-reading"><h2>' . esc_html( $heading ) . '</h2><ul>';
-	// Both queries are newest first. A global sort would demote same-company articles.
 	foreach ( $posts as $item ) {
 		// Refresh this cached page when a linked article changes title, URL or visibility.
 		do_action( 'litespeed_tag_add_post', (int) $item->ID );
@@ -174,6 +145,14 @@ function prepare_images( $html, $article ) {
 }
 
 function register_article_features() {
+	$reading = __DIR__ . '/reading.php';
+	if ( is_readable( $reading ) ) {
+		require_once $reading;
+		if ( ! is_singular( 'post' ) ) {
+			add_filter( 'the_content', __NAMESPACE__ . '\\clean_article_links', 29 );
+		}
+		add_action( 'interviewshow_category_reading', __NAMESPACE__ . '\\category_reading_picks' );
+	}
 	if ( ! is_singular( 'post' ) ) {
 		if ( is_front_page() ) {
 			add_filter( 'the_content', static fn( $html ) => prepare_images( $html, false ), 25 );
@@ -213,7 +192,17 @@ function register_article_features() {
 		if ( ! in_the_loop() || ! is_main_query() || get_the_ID() !== $post->ID ) {
 			return $html;
 		}
-		return prepare_images( $html, true ) . related_articles( $post );
+		$html = prepare_images( $html, true );
+		if ( ! function_exists( __NAMESPACE__ . '\\reading_picks' ) ) {
+			return $html;
+		}
+		$linked = array();
+		$html = clean_article_links( $html, $linked );
+		$picks = reading_picks( reading_slug( get_permalink( $post ) ), $linked );
+		if ( $picks ) {
+			$html .= '<p class="interviewshow-cases"><strong>同公司案例</strong>　' . implode( ' · ', $picks ) . '</p>';
+		}
+		return $html . related_articles( $post, array_keys( $picks ), $linked );
 	}, 30 );
 	add_filter( 'litespeed_media_lazy_img_cls_excludes', static fn( $classes ) => array_merge( $classes, array( 'interviewshow-lead' ) ) );
 	add_action( 'wp_enqueue_scripts', static function () {

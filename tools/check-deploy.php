@@ -12,6 +12,7 @@ $errors  = array();
 foreach ( array(
 	'mu-plugins/interviewshow.php',
 	'mu-plugins/interviewshow/articles.php',
+	'mu-plugins/interviewshow/reading.php',
 	'mu-plugins/interviewshow/article.css',
 	'mu-plugins/interviewshow/code.js',
 	'themes/interviewshow/assets/dist/js/libs.min.js',

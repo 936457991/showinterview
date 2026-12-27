@@ -1,4 +1,18 @@
 .show-blog-head { margin: 0 0 clamp(18px, 2vw, 28px); }
+.show-case-picks {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: .65em 1.5em;
+  margin: 1.5rem 0;
+  padding: 1.25rem 0;
+  border-top: 1px solid var(--pk-c-border);
+}
+.show-case-picks a { color: var(--pk-c-font); text-decoration: underline; text-underline-offset: .25em; }
+.show-case-picks a:hover { color: var(--pk-c-primary); }
+@media (max-width: 575.98px) {
+  .show-case-picks { display: grid; }
+}
 .show-blog-head .show-blog-title {
   margin: 0 0 clamp(15px, 1.6vw, 21px);
   font-size: clamp(28px, 3.2vw, 44px);

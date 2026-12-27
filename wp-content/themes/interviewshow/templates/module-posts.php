@@ -46,3 +46,4 @@ if (is_home() || is_category()): ?>
     <?php pk_paging(); ?>
     <?php endif; ?>
 </div>
+<?php if ($case_list && is_category() && !is_paged()) do_action('interviewshow_category_reading'); ?>
