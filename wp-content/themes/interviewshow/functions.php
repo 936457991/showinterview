@@ -436,7 +436,7 @@ function pk_breadcrumbs()
     return $out;
 }
 
-// Use the seal for the old site icon and for fresh installs. A new icon
+// Use the code bubble for the old site icon and for fresh installs. A new icon
 // selected in WordPress still takes precedence over the theme default.
 add_filter('get_site_icon_url', static function ($url, $size, $blog_id) {
     if (is_admin() || ($blog_id && (int) $blog_id !== get_current_blog_id())) {
@@ -446,7 +446,7 @@ add_filter('get_site_icon_url', static function ($url, $size, $blog_id) {
         return $url;
     }
     $size = in_array((int) $size, [32, 180, 192, 270], true) ? (int) $size : 512;
-    return get_theme_file_uri("assets/img/logo/interview-show-{$size}.png");
+    return add_query_arg('v', '2', get_theme_file_uri("assets/img/logo/interview-show-{$size}.png"));
 }, 10, 3);
 
 /**
