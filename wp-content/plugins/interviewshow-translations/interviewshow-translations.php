@@ -261,6 +261,13 @@ function insert_linked_draft( $post, $lang, $fields ) {
 	return $id;
 }
 
+// Permalink Manager can render stored UTF-8 slugs either literally or percent-encoded.
+function comparable_permalink( $url ) {
+	return preg_replace_callback( '/%[89a-f][0-9a-f]/i', static function ( $match ) {
+		return rawurldecode( $match[0] );
+	}, untrailingslashit( $url ) );
+}
+
 function save_translation( $post, $lang, $id, $fields = array(), $description = null, $publish = false ) {
 	global $wpdb, $permalink_manager_uris;
 	if ( ! $id && pll_get_post( $post->ID, $lang ) ) {
@@ -323,7 +330,7 @@ function save_translation( $post, $lang, $id, $fields = array(), $description = 
 			get_post( $id )->post_title !== $fields['post_title'] ||
 			(int) get_post_thumbnail_id( $id ) !== (int) get_post_thumbnail_id( $post ) ||
 			(int) pll_get_post( $post->ID, $lang ) !== (int) $id ||
-			( $publish && untrailingslashit( get_permalink( $id ) ) !== untrailingslashit( get_option( 'home' ) ) . '/' . $lang . '/' . source_uri( $post ) )
+			( $publish && comparable_permalink( get_permalink( $id ) ) !== comparable_permalink( untrailingslashit( get_option( 'home' ) ) . '/' . $lang . '/' . source_uri( $post ) ) )
 		) ) {
 			throw new RuntimeException( '目标文章标题、封面、语言或固定链接不一致。' );
 		}
