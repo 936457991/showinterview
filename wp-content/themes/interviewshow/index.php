@@ -2,7 +2,7 @@
 
 <?php if (pk_get_option('index_mode') != 'company'): ?>
 
-    <div id="content" class="mt15 container-fluid">
+    <div id="content" role="main" class="mt15 container-fluid">
         <?php get_template_part('templates/box', 'global-top') ?>
         <div class="row row-cols-1">
             <div class="col-lg-12 col-md-12 <?php pk_open_box_animated('animated fadeInLeft') ?> ">

@@ -45,7 +45,7 @@ $wechat = interviewshow_contact_wechat();
             ?>
             <?php if ($homeHero): ?><div class="show-art"><?php endif; ?>
             <img class="aArt" alt="" src="<?php echo $art; ?>.webp" width="1448" height="1086"
-                 srcset="<?php echo $art; ?>-480.webp 480w, <?php echo $art; ?>-960.webp 960w, <?php echo $art; ?>.webp 1448w"
+                 srcset="<?php echo $art; ?>-480.webp 480w, <?php echo $art; ?>-704.webp 704w, <?php echo $art; ?>-960.webp 960w, <?php echo $art; ?>.webp 1448w"
                  sizes="<?php echo esc_attr($sizes); ?>"
                  fetchpriority="high" loading="eager" data-no-lazy="1">
             <?php if ($homeHero): ?></div><?php endif; ?>

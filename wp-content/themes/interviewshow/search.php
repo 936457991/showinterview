@@ -1,6 +1,6 @@
 <?php get_header() ?>
 
-    <div id="content" class="mt15 container-fluid min-height-container">
+    <div id="content" role="main" class="mt15 container-fluid min-height-container">
         <?php get_template_part('templates/box', 'global-top') ?>
 
         <div class="row row-cols-1">

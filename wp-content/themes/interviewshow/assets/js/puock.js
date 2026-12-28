@@ -422,9 +422,12 @@ class Puock {
         if (this.updateReadProgress) document.removeEventListener('scroll', this.updateReadProgress);
         if (!readProgress.length) return;
         this.updateReadProgress = () => {
-            const a = window.scrollY / (document.documentElement.scrollHeight - window.innerHeight) * 100;
-            readProgress.attr("style", "width:" + a.toFixed(0) + "%");
+            const distance = document.documentElement.scrollHeight - window.innerHeight;
+            const percent = distance > 0 ? Math.round(100 * window.scrollY / distance) : 100;
+            const value = Math.min(100, Math.max(0, percent));
+            readProgress.css("width", value + "%").attr("aria-valuenow", value);
         };
+        this.updateReadProgress();
         document.addEventListener('scroll', this.updateReadProgress, {passive: true});
     }
 

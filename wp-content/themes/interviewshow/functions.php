@@ -367,18 +367,18 @@ if (!function_exists('pk_paging')) {
         previous_posts_link('&laquo;');
         echo '</li>';
         if ($paged > $pnum + 1) page_link(1);
-        if ($paged > $pnum + 2) echo "<li><a href='#' onclick='event.preventDefault();' rel='nofollow'>...</a></li>";
+        if ($paged > $pnum + 2) echo "<li aria-hidden='true'><span class='page-gap'>…</span></li>";
         for ($i = $paged - $pnum; $i <= $paged + $pnum; $i++) {
             if ($i > 0 && $i <= $max_page) {
                 if ($i == $paged) {
-                    echo "<li ><a class='cur'>{$i}</a></li>";
+                    echo "<li><a class='cur' aria-current='page'>{$i}</a></li>";
                 } else {
                     page_link($i);
                 }
             }
         }
         if ($paged < $max_page - $pnum - 1) {
-            echo "<li><a href='#' onclick='event.preventDefault();' rel='nofollow'>...</a></li>";
+            echo "<li aria-hidden='true'><span class='page-gap'>…</span></li>";
             page_link($max_page);
         }
         echo '<li class="next-page">';

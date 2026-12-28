@@ -1,6 +1,6 @@
 <?php get_header() ?>
 
-    <div id="content" class="mt15 container-fluid">
+    <div id="content" role="main" class="mt15 container-fluid">
         <?php $cats = get_category_child($cat); ?>
         <?php if ($cats): ?>
             <div class="cat-top-info">

@@ -4,6 +4,8 @@ require_once __DIR__ . '/inc/show-pages.php';
 $show_intro = false;
 $layout = function_exists('interviewshow_service_layout') ? interviewshow_service_layout() : '';
 $source = $layout ? interviewshow_service_content(get_queried_object_id()) : null;
+// The service template already supplies its own main landmark.
+if (!$source) echo '<main>';
 if (is_front_page() && have_posts() && !post_password_required()) {
     // Fall back to the standard H1 if the new template hasn't been uploaded yet.
     $show_intro = false !== get_template_part('templates/front', 'intro');
@@ -33,6 +35,15 @@ if (is_front_page() && have_posts() && !post_password_required()) {
                     <div class="p-block">
                         <?php if (!$show_intro): ?>
                             <div><h1 id="post-title" class="mb-0 puock-text t-xxl"><?php the_title() ?></h1></div>
+                        <?php endif; ?>
+                        <?php if (!$show_intro && !post_password_required() && interviewshow_is_page(get_the_ID(), 'contactus')):
+                            $letter = esc_url(get_template_directory_uri() . '/assets/img/contact-letter');
+                            ?>
+                            <img class="show-contact-art" alt="" width="1536" height="1024"
+                                 src="<?php echo $letter; ?>-704.webp"
+                                 srcset="<?php echo $letter; ?>-320.webp 320w, <?php echo $letter; ?>-480.webp 480w, <?php echo $letter; ?>-704.webp 704w, <?php echo $letter; ?>-992.webp 992w"
+                                 sizes="(max-width: 600px) 42vw, (max-width: 767.98px) 250px, (max-width: 991.98px) 33vw, 330px"
+                                 loading="eager" fetchpriority="high" data-no-lazy="1">
                         <?php endif; ?>
                         <div class="options p-flex-sbc mt20">
                             <div>
@@ -87,4 +98,5 @@ if (is_front_page() && have_posts() && !post_password_required()) {
     <?php endwhile; ?>
 </div>
 
+<?php if (!$source) echo '</main>'; ?>
 <?php get_footer() ?>

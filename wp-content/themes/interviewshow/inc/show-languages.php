@@ -47,6 +47,7 @@ function interviewshow_labels() {
         '下一篇' => ['下一篇', 'Next article'],
         '已是最早的文章' => ['已是最早的文章', 'No earlier articles'],
         '已是最新的文章' => ['已是最新的文章', 'No newer articles'],
+        '阅读进度' => ['閱讀進度', 'Reading progress'],
         '文章目录' => ['文章目錄', 'In this article'],
         '正在加载目录...' => ['正在載入目錄…', 'Loading contents…'],
         '页面信息' => ['頁面資訊', 'Page details'],
