@@ -58,18 +58,6 @@
 .feedback-card .wp-block-group__inner-container::before,
 .feedback-card .wp-block-group__inner-container::after { display: none; }
 .feedback-card :is(p,h2,details,figure) { margin: 0; }
-.feedback-card:has(.feedback-simulation) { position: relative; }
-.feedback-card .feedback-simulation {
-    position: absolute;
-    top: 22px;
-    right: var(--inset);
-    padding: 2px 9px;
-    border-radius: 6px;
-    font-size: 13px;
-    line-height: 20px;
-    color: #98401f;
-    background: #fff2ea;
-}
 .feedback-card blockquote {
     flex: 1;
     margin: 0;

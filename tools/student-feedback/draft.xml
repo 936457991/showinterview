@@ -374,12 +374,12 @@
 </article>
 <!-- /wp:group -->
 
+<!-- wp:heading -->
+<h2 class="wp-block-heading">求职辅导情景模拟</h2>
+<!-- /wp:heading -->
+
 <!-- wp:group {"tagName":"article","className":"feedback-card"} -->
 <article class="wp-block-group feedback-card">
-    <!-- wp:paragraph {"className":"feedback-simulation"} -->
-    <p class="feedback-simulation">模拟对话</p>
-    <!-- /wp:paragraph -->
-
     <!-- wp:quote -->
     <blockquote class="wp-block-quote"><!-- wp:paragraph -->
     <p>我拿到暑期实习了！面试官一问我具体做了啥，我就想起你模拟面试时连问了我三遍。这次我直接讲了怎么把接口从两秒优化到半秒的。</p>
@@ -407,7 +407,7 @@
     <!-- wp:details -->
     <details class="wp-block-details"><summary>详细历程</summary>
         <!-- wp:image {"linkDestination":"none"} -->
-<figure class="wp-block-image"><img src="/wp-content/themes/interviewshow/assets/img/feedback/mock-20713c556aafd445.png" alt="Mentee Tang 的暑期实习模拟对话"/></figure>
+<figure class="wp-block-image"><img src="/wp-content/themes/interviewshow/assets/img/feedback/mock-aaee0c497fe1c17e.png" alt="Mentee Tang 的暑期实习模拟对话"/></figure>
 <!-- /wp:image -->
     </details>
     <!-- /wp:details -->
@@ -416,10 +416,6 @@
 
 <!-- wp:group {"tagName":"article","className":"feedback-card"} -->
 <article class="wp-block-group feedback-card">
-    <!-- wp:paragraph {"className":"feedback-simulation"} -->
-    <p class="feedback-simulation">模拟对话</p>
-    <!-- /wp:paragraph -->
-
     <!-- wp:quote -->
     <blockquote class="wp-block-quote"><!-- wp:paragraph -->
     <p>还记得那道一传空数组就报错的题吗？终面碰到类似的了。这次我先手跑了几个例子，自己就发现少判了一种情况。面试过了，刚收到 offer！</p>
@@ -447,7 +443,7 @@
     <!-- wp:details -->
     <details class="wp-block-details"><summary>详细历程</summary>
         <!-- wp:image {"linkDestination":"none"} -->
-<figure class="wp-block-image"><img src="/wp-content/themes/interviewshow/assets/img/feedback/mock-e800bfa58ab7edc0.png" alt="Mentee Gu 的技术终面模拟对话"/></figure>
+<figure class="wp-block-image"><img src="/wp-content/themes/interviewshow/assets/img/feedback/mock-005a9cca7ca67c14.png" alt="Mentee Gu 的技术终面模拟对话"/></figure>
 <!-- /wp:image -->
     </details>
     <!-- /wp:details -->
@@ -456,10 +452,6 @@
 
 <!-- wp:group {"tagName":"article","className":"feedback-card"} -->
 <article class="wp-block-group feedback-card">
-    <!-- wp:paragraph {"className":"feedback-simulation"} -->
-    <p class="feedback-simulation">模拟对话</p>
-    <!-- /wp:paragraph -->
-
     <!-- wp:quote -->
     <blockquote class="wp-block-quote"><!-- wp:paragraph -->
     <p>还好你提醒我问问新人进组会接什么项目。最后定了第二个组，做支付后端，正好是我想去的。等了三个礼拜，今天终于把 offer 签了！</p>
@@ -487,7 +479,7 @@
     <!-- wp:details -->
     <details class="wp-block-details"><summary>详细历程</summary>
         <!-- wp:image {"linkDestination":"none"} -->
-<figure class="wp-block-image"><img src="/wp-content/themes/interviewshow/assets/img/feedback/mock-588f7b0bd92d7286.png" alt="Mentee Shen 的团队匹配模拟对话"/></figure>
+<figure class="wp-block-image"><img src="/wp-content/themes/interviewshow/assets/img/feedback/mock-b7f6bb8637cc975f.png" alt="Mentee Shen 的团队匹配模拟对话"/></figure>
 <!-- /wp:image -->
     </details>
     <!-- /wp:details -->
