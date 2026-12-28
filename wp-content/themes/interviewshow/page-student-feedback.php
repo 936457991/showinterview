@@ -20,15 +20,16 @@ add_action('wp_enqueue_scripts', static function () {
 get_header();
 while (have_posts()): the_post();
     // An optional leading paragraph is the introduction in the block editor.
-    $content = trim(get_the_content());
+    $blocks = parse_blocks(trim(get_the_content()));
     $intro = interviewshow_text('从笔试到终面，听听他们怎么说。');
-    if (str_starts_with($content, '<!-- wp:paragraph')) {
-        $blocks = parse_blocks($content);
-        if ($blocks[0]['blockName'] === 'core/paragraph') {
-            $intro = wp_strip_all_tags(array_shift($blocks)['innerHTML'], true);
-            $content = serialize_blocks($blocks);
-        }
+    if (($blocks[0]['blockName'] ?? null) === 'core/paragraph') {
+        $intro = wp_strip_all_tags(array_shift($blocks)['innerHTML'], true);
     }
+    // Older imports include a standalone heading between rows of cards.
+    $content = serialize_blocks(array_filter($blocks, static fn($block) =>
+        $block['blockName'] !== 'core/heading'
+        || wp_strip_all_tags($block['innerHTML'], true) !== '求职辅导情景模拟'
+    ));
 ?>
 <main id="page" class="container-fluid show-feedback">
     <div class="feedback-hero">
