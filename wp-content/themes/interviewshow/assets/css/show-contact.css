@@ -9,14 +9,16 @@
   column-gap: clamp(36px, 4vw, 64px);
   padding: 4px 0 0;
 }
-#page #post-main > .p-block::after {
-  content: "";
+#page #post-main > .p-block > .show-contact-art {
+  display: block;
+  height: auto;
+  max-width: none;
   grid-area: 3 / 1 / 5;
   width: min(96%, 330px);
   margin: 4px auto 0 0;
   align-self: center;
   aspect-ratio: 1.5;
-  background: url("../img/contact-letter.webp") center / contain no-repeat;
+  object-fit: contain;
   filter: brightness(1.04) contrast(1.035);
   mix-blend-mode: multiply;
 }
@@ -210,7 +212,7 @@
 @media (max-width: 767.98px) {
   #page.container-fluid { min-height: calc(100svh - 228px); max-width: 540px; }
   #page #post-main > .p-block { grid-template-columns: 1fr 42%; grid-template-rows: auto; padding-top: 2px; column-gap: 0; }
-  #page #post-main > .p-block::after { grid-area: 1 / 2; width: 110%; margin: 0 0 0 -6%; }
+  #page #post-main > .p-block > .show-contact-art { grid-area: 1 / 2; width: 110%; margin: 0 0 0 -6%; }
   #page #post-main > .p-block > :first-child { padding-bottom: 4px; align-self: center; }
   #page #post-main #post-title { font-size: clamp(36px, 10.5vw, 46px); margin: 0; }
   #page #post-main #post-title:lang(en) { font-size: clamp(26px, 8.4vw, 44px); }

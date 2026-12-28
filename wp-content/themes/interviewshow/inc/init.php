@@ -409,7 +409,7 @@ function pk_init_register_assets()
         ]);
     }
     if ($contact) {
-        wp_enqueue_style('interviewshow-contact', $pk_theme_uri . '/assets/css/show-contact.css', ['puock-beautify'], $pk_custom_assets_ver);
+        wp_enqueue_style('interviewshow-contact', $pk_theme_uri . '/assets/css/show-contact.css', ['puock-beautify'], $pk_custom_assets_ver . '.1');
     }
     if ($layout) {
         $style = $layout === 'b' ? 'show-workbook' : 'show-coaching';

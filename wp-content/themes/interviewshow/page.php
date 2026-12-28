@@ -34,6 +34,15 @@ if (is_front_page() && have_posts() && !post_password_required()) {
                         <?php if (!$show_intro): ?>
                             <div><h1 id="post-title" class="mb-0 puock-text t-xxl"><?php the_title() ?></h1></div>
                         <?php endif; ?>
+                        <?php if (!$show_intro && !post_password_required() && interviewshow_is_page(get_the_ID(), 'contactus')):
+                            $letter = esc_url(get_template_directory_uri() . '/assets/img/contact-letter');
+                            ?>
+                            <img class="show-contact-art" alt="" width="1536" height="1024"
+                                 src="<?php echo $letter; ?>-704.webp"
+                                 srcset="<?php echo $letter; ?>-320.webp 320w, <?php echo $letter; ?>-480.webp 480w, <?php echo $letter; ?>-704.webp 704w, <?php echo $letter; ?>-992.webp 992w"
+                                 sizes="(max-width: 600px) 42vw, (max-width: 767.98px) 250px, (max-width: 991.98px) 33vw, 330px"
+                                 loading="eager" fetchpriority="high" data-no-lazy="1">
+                        <?php endif; ?>
                         <div class="options p-flex-sbc mt20">
                             <div>
                                 <?php if (is_user_logged_in() && current_user_can('edit_post', $post->ID)): ?>

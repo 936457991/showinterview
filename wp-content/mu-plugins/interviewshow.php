@@ -147,18 +147,42 @@ function enqueue_google_ads_tag() {
 		}
 	}
 
-	// Start the event queue immediately, but let the browser prioritise first-paint assets.
-	wp_enqueue_script( 'interviewshow-google-ads', 'https://www.googletagmanager.com/gtag/js?id=' . GOOGLE_ADS_ID, array(), null, array(
-		'strategy'      => 'async',
-		'fetchpriority' => 'low',
-	) );
-	wp_add_inline_script(
-		'interviewshow-google-ads',
-		"window.dataLayer = window.dataLayer || [];\n" .
-		"window.gtag = window.gtag || function(){window.dataLayer.push(arguments);};\n" .
-		"gtag('js', new Date());\n" .
-		"gtag('config', " . wp_json_encode( GOOGLE_ADS_ID ) . ');',
-		'before'
+	// Queue events immediately. Paid landings and early interactions should
+	// not wait for the idle callback to start attribution.
+	$loader = <<<'JS'
+(function (id) {
+    window.dataLayer = window.dataLayer || [];
+    window.gtag = window.gtag || function () { window.dataLayer.push(arguments); };
+    gtag('js', new Date());
+    gtag('config', id);
+    function loadTag() {
+        if (document.getElementById('interviewshow-google-ads-js') ||
+            document.querySelector('script[src*="googletagmanager.com/gtag/js?id=' + id + '"]')) return;
+        const tag = document.createElement('script');
+        tag.id = 'interviewshow-google-ads-js';
+        tag.async = true;
+        tag.fetchPriority = 'low';
+        tag.src = 'https://www.googletagmanager.com/gtag/js?id=' + encodeURIComponent(id);
+        document.head.appendChild(tag);
+    }
+    const params = new URLSearchParams(location.search);
+    if (['gclid', 'gbraid', 'wbraid'].some(key => params.has(key))) {
+        loadTag();
+        return;
+    }
+    window.addEventListener('pointerdown', loadTag, { once: true, passive: true });
+    window.addEventListener('keydown', loadTag, { once: true });
+    function afterLoad() {
+        if (window.requestIdleCallback) window.requestIdleCallback(loadTag, { timeout: 1500 });
+        else setTimeout(loadTag, 0);
+    }
+    if (document.readyState === 'complete') afterLoad();
+    else window.addEventListener('load', afterLoad, { once: true });
+})(%s);
+JS;
+	wp_print_inline_script_tag(
+		sprintf( $loader, wp_json_encode( GOOGLE_ADS_ID ) ),
+		array( 'id' => 'interviewshow-ads-queue', 'data-no-optimize' => '1' )
 	);
 }
 
