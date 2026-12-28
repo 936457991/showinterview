@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+  <title>Meta</title>
+  <defs>
+    <linearGradient id="blue"><stop stop-color="#0399ff"/><stop offset=".5" stop-color="#0866ff"/><stop offset="1" stop-color="#0454d4"/></linearGradient>
+  </defs>
+  <path fill="none" stroke="url(#blue)" stroke-width="9" d="M50 47C43 36 38 30 31 30 22 30 14 46 14 60c0 7 3 11 9 11 8 0 12-7 25-28 6-9 12-13 19-13 11 0 19 16 19 30 0 7-4 11-10 11-7 0-11-4-26-24Z"/>
+</svg>
