@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+  <title>LinkedIn</title>
+  <rect width="100" height="100" fill="#0a66c2"/>
+  <g fill="#fff">
+    <circle cx="25" cy="26" r="8"/>
+    <path d="M18 39h14v43H18zm23 0h13v6c3-5 8-7 14-7 12 0 16 7 16 20v24H70V60c0-7-1-11-7-11s-8 4-8 11v22H41Z"/>
+  </g>
+</svg>
