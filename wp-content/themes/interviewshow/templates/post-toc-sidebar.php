@@ -9,12 +9,12 @@
         <!-- 目录区域 -->
         <div class="toc-wrapper p-block" id="toc-section">
             <div class="toc-header">
-                <h5 class="toc-title">
+                <h2 class="toc-title">
                     <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
                         <path d="M3 5h1m4 0h13M3 12h1m4 0h13M3 19h1m4 0h13"/>
                     </svg>
                     <span><?php echo esc_html(interviewshow_text('目录')); ?></span>
-                </h5>
+                </h2>
             </div>
             <div class="toc-content" id="post-toc-content">
                 <div class="toc-loading"><?php echo esc_html(interviewshow_text('正在加载目录...')); ?></div>
@@ -24,10 +24,10 @@
         <!-- 当没有目录时显示的替代内容 -->
         <div class="toc-fallback p-block" id="toc-fallback" style="display: none;">
             <div class="toc-header">
-                <h5 class="toc-title">
+                <h2 class="toc-title">
                     <?php pk_svg_icon('circle-info', 'pk-icon mr-2') ?>
                     <span><?php echo esc_html(interviewshow_text('页面信息')); ?></span>
-                </h5>
+                </h2>
             </div>
             <div class="toc-fallback-content">
                 <!-- 更新时间 -->

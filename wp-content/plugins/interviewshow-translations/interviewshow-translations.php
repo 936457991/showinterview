@@ -54,8 +54,20 @@ function translated_content_links( $content ) {
 	return localize_links( $content, $post, pll_get_post_language( $post->ID ) );
 }
 
-add_filter( 'the_content', __NAMESPACE__ . '\\translated_content_links', 8 );
+// Resolve links after WordPress renders blocks and shortcodes, before related-post deduplication.
+add_filter( 'the_content', __NAMESPACE__ . '\\translated_content_links', 20 );
 add_filter( 'the_excerpt', __NAMESPACE__ . '\\translated_content_links', 8 );
+
+// A cached article may still link to the source because its translation did not
+// exist yet. Refresh just those referring pages when Polylang saves the group.
+add_action( 'pll_save_post', static function ( $id, $post, $translations ) {
+	if ( 'post' !== $post->post_type || 'publish' !== $post->post_status || count( $translations ) < 2 ) {
+		return;
+	}
+	foreach ( $translations as $source_id ) {
+		do_action( 'litespeed_purge', 'is-translation-' . (int) $source_id );
+	}
+}, 10, 3 );
 
 function pending( $langs, $ids = array() ) {
 	$args = array( 'post_type' => 'post', 'post_status' => 'publish', 'lang' => $langs['zh_cn'], 'posts_per_page' => -1, 'orderby' => 'ID', 'order' => 'ASC', 'suppress_filters' => false, 'fields' => 'ids' );

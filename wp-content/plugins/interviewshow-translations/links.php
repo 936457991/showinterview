@@ -80,6 +80,12 @@ function localized_href( $href, $base, $lang ) {
 	}
 	$target_id = pll_get_post( $id, $lang );
 	$target = $target_id ? get_post( $target_id ) : null;
+	if ( 'post' === get_post_type( $id ) && ( doing_filter( 'the_content' ) || doing_filter( 'the_excerpt' ) ) ) {
+		do_action( 'litespeed_tag_add', 'is-translation-' . (int) $id );
+		if ( $target ) {
+			do_action( 'litespeed_tag_add_post', (int) $target->ID );
+		}
+	}
 	if ( ! $target || 'publish' !== $target->post_status || $target->post_password !== '' ) {
 		return $href;
 	}

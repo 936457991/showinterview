@@ -1,0 +1,135 @@
+/* Keep the cover and reading area aligned with the same column grid. */
+.show-hero + #page { margin-top: 0; padding-top: clamp(16px, 1.6vw, 22px); }
+.show-hero + #page #post-toc-sidebar .toc-header { padding: 5px 0 8px; }
+.show-hero + #page #post-main > .p-block { padding: 0 0 16px; }
+.show-hero + #page #post-main .options { float: right; margin: 0 0 0 8px; }
+.show-hero + #page .entry-content { margin-top: 0; font-size: 16px; }
+.show-hero + #page .entry-content h2 { margin-block: clamp(28px, 2.8vw, 38px) .6em; }
+.show-hero + #page .entry-content h3 { margin-block: 26px 10px; }
+.show-hero + #page .entry-content p {
+  line-height: 1.9;
+  margin-bottom: 1em !important;
+  text-wrap: pretty;
+}
+.show-hero + #page .entry-content li { margin-block: .8em; text-wrap: pretty; }
+.show-hero + #page .wp-block-list > li > strong:first-child {
+  display: block;
+  margin-bottom: 4px;
+  color: var(--pk-c-font);
+}
+
+/* The translated home pages omit WordPress's gallery layout classes. */
+.show-hero + #page .wp-block-gallery.has-nested-images {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(16px, 1.5vw, 20px);
+  margin: 24px auto 32px;
+}
+@media (min-width: 680px) {
+  /* Match the three offer letters' aspect ratios to show each in full at the same height. */
+  .show-hero + #page .wp-block-gallery:has(> .wp-block-image:nth-child(3):last-child) {
+    grid-template-columns: .68fr .78fr 1.16fr;
+  }
+}
+/* Core sets percentage widths and crops via :not(#individual-image).
+   The grid already sizes each column, so fill it without a second reduction. */
+#page #post-main .wp-block-gallery.has-nested-images > .wp-block-image {
+  min-width: 0;
+  width: 100%;
+  margin: 0;
+  overflow: hidden;
+  border: 1px solid var(--pk-c-border);
+  border-radius: 12px;
+  background: #fff;
+}
+#page #post-main .wp-block-gallery.has-nested-images > .wp-block-image > a,
+#page #post-main .wp-block-gallery.has-nested-images > .wp-block-image img {
+  display: block;
+  flex: none;
+  width: 100%;
+  height: auto;
+  margin: 0;
+  border-radius: 0;
+  box-shadow: none;
+  object-fit: contain;
+}
+@media (max-width: 679.98px) {
+  .show-hero + #page .wp-block-gallery.has-nested-images {
+    grid-template-columns: minmax(0, 1fr);
+    max-width: 420px;
+    margin-block: 20px 26px;
+  }
+}
+
+/* The three routes share the reading column and the generated page outline. */
+#post-main .show-paths { margin-bottom: clamp(20px, 1.9vw, 26px); }
+#post-main .entry-content .show-paths h2, #post-main .entry-content .show-paths + h2 { margin-top: 0; }
+.show-path-list {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  border-block: 1px solid var(--pk-c-border);
+}
+#post-main .show-path-list a {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-content: start;
+  gap: 5px 10px;
+  padding: 17px 16px;
+  color: var(--pk-c-font);
+  line-height: 1.5;
+  text-decoration: none;
+  word-break: normal;
+}
+.show-path-list a + a { border-inline-start: 1px solid var(--pk-c-border); }
+#post-main .show-path-list a:is(:hover,:focus-visible) { background: var(--show-tint); }
+#post-main .show-path-list strong { color: var(--pk-c-font); font-size: 18px; font-weight: 710; }
+.show-path-list span { grid-column: 1; font-size: 14px; color: var(--show-copy); }
+.show-path-list [aria-hidden] {
+  grid-area: 1 / 2 / 3;
+  align-self: center;
+  font-size: 22px;
+  color: var(--pk-c-primary);
+}
+.show-path-links, .show-path-links nav { display: flex; align-items: center; gap: 0 18px; flex-wrap: wrap; }
+.show-path-links { justify-content: space-between; margin-top: 6px; }
+#post-main .show-path-links a {
+  display: inline-flex;
+  gap: 10px;
+  align-items: center;
+  min-height: 44px;
+  color: var(--pk-c-primary);
+  font-size: 15px;
+  font-weight: 650;
+}
+#page #post-main .show-path-links nav a { font-weight: 550; font-size: 14px; color: var(--show-copy); }
+#page #post-main .show-path-links nav a:hover { color: var(--pk-c-primary); }
+.show-paths small { color: var(--pk-c-sub); font-size: 14px; }
+#post-main .entry-content h2:has(+ .show-faq) { margin-bottom: 4px; }
+.show-faq { border-bottom: 1px solid var(--pk-c-border); }
+.show-faq + p { padding-top: .8em; }
+.show-faq summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 16px 0;
+  list-style: none;
+  cursor: pointer;
+  font-size: clamp(16px, 1.3vw, 18px);
+  line-height: 1.55;
+  color: var(--pk-c-font);
+  font-weight: 650;
+  word-break: normal;
+}
+.show-faq summary::-webkit-details-marker { display: none; }
+.show-faq summary::after { content: "+"; color: var(--pk-c-primary); font: 500 24px/1 sans-serif; }
+.show-faq[open] summary::after { content: "−"; }
+.show-faq summary:is(:hover,:focus-visible) { color: var(--pk-c-primary); }
+#page #post-main .show-home-contact a { color: #191813; text-decoration: none; text-align: center; }
+@media (max-width: 767.98px) {
+  .show-path-list { grid-template-columns: 1fr; border-top: 0; }
+  #post-main .show-path-list a { padding: 14px 2px; }
+  .show-path-list a + a { border-inline-start: 0; border-top: 1px solid var(--pk-c-border); }
+  #post-main .entry-content .show-paths h2 { margin-bottom: 6px; }
+  .show-path-links { align-items: flex-start; flex-direction: column; }
+}

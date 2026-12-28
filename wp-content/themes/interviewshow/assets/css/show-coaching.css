@@ -210,10 +210,13 @@
 .show-services .show-hero .show-art img { width:100%; }
 .show-services .show-hero .show-copy { min-width:0; }
 .show-services .show-hero .adesc { max-width:none; }
-@media (min-width:992px) {
-    /* Give the longer Traditional Chinese lead room beside the illustration. */
-    .show-services .show-hero .show-wrap { grid-template-columns:52% 48%; }
-    .show-services .show-hero .show-art { margin-block:-8.5% -8%; }
+@media (min-width:960px) {
+    /* Let the translated lead size its column while reserving room for the artwork. */
+    .show-services .show-hero .show-wrap {
+        grid-template-columns:minmax(52%,max-content) minmax(35%,1fr);
+        column-gap:14px;
+    }
+    .show-services .show-hero .show-art { width:100%; margin-block:-8.5% -8%; }
 }
 @media (max-width:380px) {
     .show-services .show-actions a { padding-inline:10px; gap:5px; font-size:14px; }

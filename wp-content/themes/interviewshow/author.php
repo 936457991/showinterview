@@ -1,6 +1,6 @@
 <?php get_header() ?>
 
-<div id="content" class="mt15 container-fluid">
+<div id="content" role="main" class="mt15 container-fluid">
     <?php get_template_part('templates/box', 'global-top') ?>
 
     <?php echo pk_breadcrumbs() ?>

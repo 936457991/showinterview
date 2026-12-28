@@ -152,7 +152,7 @@ echo current_theme_supports('custom-background') ? ' custom-background' : ''; ?>
     <?php if (is_single()): ?>
         <div class="progress" id="page-read-progress">
             <div class="progress-bar progress-bar-striped progress-bar-animated" aria-valuenow="0" aria-valuemin="0"
-                 aria-valuemax="100" role="progressbar"></div>
+                 aria-valuemax="100" role="progressbar" aria-label="<?php echo esc_attr(interviewshow_text('阅读进度')); ?>"></div>
         </div>
     <?php endif; ?>
     <div id="header-box" class="<?php pk_open_box_animated('animated fadeInDown') ?>"></div>

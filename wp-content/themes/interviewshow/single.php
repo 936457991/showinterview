@@ -1,7 +1,7 @@
 <?php get_header() ?>
 
 <?php while (have_posts()) : the_post(); ?>
-    <div id="post" class="container-fluid mt20">
+    <div id="post" role="main" class="container-fluid mt20">
         <?php get_template_part('templates/box', 'global-top') ?>
         <div class="show-post-tools">
             <?php echo pk_breadcrumbs() ?>

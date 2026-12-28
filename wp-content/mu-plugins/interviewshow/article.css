@@ -1,4 +1,9 @@
 /* Use the theme's paper, ink and accent colors throughout the article. */
+/* Darken legacy red emphasis against the paper background. */
+#post .entry-content strong:is([style^="color: #ff0000" i], [style^="color:#ff0000" i]) {
+	color: #b3261e !important;
+}
+
 #post #post-main #post-title {
 	border: 0;
 	padding-bottom: 0;
