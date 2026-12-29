@@ -17,7 +17,12 @@
         index = (index + step + slides.length) % slides.length;
         slides.forEach((slide, i) => {
             slide.hidden = i !== index;
-            slide.querySelector('img').setAttribute('aria-pressed', 'false');
+            const image = slide.querySelector('img');
+            image.setAttribute('aria-pressed', 'false');
+            if (!slide.hidden) {
+                image.fetchPriority = 'high';
+                image.loading = 'eager';
+            }
         });
         story.scrollTo(0, 0);
         status.textContent = (index + 1) + ' / ' + slides.length;
@@ -76,9 +81,8 @@
                 };
             });
             index = 0;
-            dialog.showModal();
-            story.scrollTo(0, 0);
             showSlide(0);
+            dialog.showModal();
         });
     });
     dialog.addEventListener('click', event => {

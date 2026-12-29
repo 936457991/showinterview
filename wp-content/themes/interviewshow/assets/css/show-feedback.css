@@ -211,6 +211,8 @@ body:has(.show-feedback dialog[open]) { overflow: hidden; }
     object-fit: contain;
 }
 .feedback-story img[role="button"] { cursor: zoom-in; border-radius: 6px; }
+/* Reserve the screenshot area while the selected conversation loads. */
+.feedback-story img[aria-pressed="false"] { height: min(64dvh, calc(90dvh - 182px)); }
 .feedback-story img[aria-pressed="true"] { max-height: none; cursor: zoom-out; width: 150%; max-width: none; }
 .feedback-controls { justify-content: center; padding: 4px; border-top: 1px solid #eee; font-size: 14px; }
 .feedback-story figure { text-align: center; }

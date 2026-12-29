@@ -12,7 +12,7 @@ if (post_password_required()) {
 
 add_action('wp_enqueue_scripts', static function () {
     $assets = get_template_directory_uri() . '/assets/';
-    $version = PUOCK_CUR_VER_STR . '.7';
+    $version = PUOCK_CUR_VER_STR . '.8';
     pk_enqueue_small_style('show-feedback', '/assets/css/show-feedback.css', ['puock-beautify'], get_template_directory_uri(), $version);
     wp_enqueue_script('show-feedback', $assets . 'js/show-feedback.js', [], $version, true);
 });
@@ -39,16 +39,24 @@ while (have_posts()): the_post();
             <p><?php echo esc_html($intro); ?></p>
         </div>
         <img src="<?php echo esc_url(get_template_directory_uri() . '/assets/img/feedback-stories.webp'); ?>"
-             alt="" width="1200" height="512" fetchpriority="high">
+             alt="" width="1200" height="512" loading="eager" fetchpriority="high" data-no-lazy="1">
     </div>
     <div class="feedback-grid">
         <?php
         // Core blocks already include paragraph tags and the editor's image alt text.
         $autop = remove_filter('the_content', 'p_wpautop', 11);
         $auto_alt = remove_filter('the_content', 'content_img_add_alt_title', 99);
-        echo apply_filters('the_content', $content);
+        $cards = WP_HTML_Processor::create_fragment(apply_filters('the_content', $content));
         if ($autop) add_filter('the_content', 'p_wpautop', 11);
         if ($auto_alt) add_filter('the_content', 'content_img_add_alt_title', 99);
+
+        // Keep the real src in the HTML. The dialog clones images from closed details.
+        while ($cards->next_tag('IMG')) {
+            $screenshot = in_array('DETAILS', $cards->get_breadcrumbs(), true);
+            $cards->set_attribute('data-no-lazy', '1');
+            $cards->set_attribute('loading', $screenshot ? 'lazy' : 'eager');
+        }
+        echo $cards->get_updated_html();
         ?>
     </div>
     <div class="feedback-contact">

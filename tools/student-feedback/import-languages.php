@@ -1,7 +1,6 @@
 <?php
 /**
- * Plugin Name: Interview Show — link student feedback translations
- * Description: One-time Polylang import for the existing feedback page and its two missing menus.
+ * Archived one-time Polylang import. The published pages and menu items now live in WordPress.
  */
 namespace InterviewShow\Feedback;
 
