@@ -12,8 +12,8 @@ if (post_password_required()) {
 
 add_action('wp_enqueue_scripts', static function () {
     $assets = get_template_directory_uri() . '/assets/';
-    $version = PUOCK_CUR_VER_STR . '.6';
-    wp_enqueue_style('show-feedback', $assets . 'css/show-feedback.css', ['puock-beautify'], $version);
+    $version = PUOCK_CUR_VER_STR . '.7';
+    pk_enqueue_small_style('show-feedback', '/assets/css/show-feedback.css', ['puock-beautify'], get_template_directory_uri(), $version);
     wp_enqueue_script('show-feedback', $assets . 'js/show-feedback.js', [], $version, true);
 });
 

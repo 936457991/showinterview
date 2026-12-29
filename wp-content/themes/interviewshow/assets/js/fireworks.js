@@ -210,6 +210,7 @@
 
     // Trigger on click/touch — choose effect based on *current* mode, so switching is instant.
     function handlePointer(e) {
+      if (e.target.closest?.("#header, #mobile-menu, .show-feedback")) return;
       // ignore right-click
       if (e && typeof e.button === "number" && e.button !== 0) return;
       var x = (e.touches && e.touches[0] ? e.touches[0].clientX : e.clientX) || 0;

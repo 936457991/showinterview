@@ -361,8 +361,9 @@ function pk_init_register_assets()
     // Base vendor styles that are used globally by the theme:
     // Keep the full bundle available for custom templates and PJAX navigation.
     $public_css = '/assets/css/bootstrap-public.min.css';
+    $feedback = is_page_template('page-student-feedback.php') || is_page('student-feedback');
     $public_layout = is_front_page() || is_home() || is_category() || is_search()
-        || is_singular('post') || (is_page() && !is_page_template());
+        || is_singular('post') || (is_page() && !is_page_template()) || $feedback;
     if ($public_layout && !pk_is_checked('page_ajax_load') && !file_exists($boot_custom)
         && is_readable(get_template_directory() . $public_css)) {
         $boot_css = get_template_directory_uri() . $public_css;
@@ -374,7 +375,7 @@ function pk_init_register_assets()
 
     // On-demand vendor styles:
     $layout = function_exists('interviewshow_service_layout') ? interviewshow_service_layout() : '';
-    if (!$layout && pk_should_enqueue_viewer_css()) {
+    if (!$layout && !$feedback && pk_should_enqueue_viewer_css()) {
         pk_enqueue_small_style('puock-viewer', '/assets/libs/basic/viewer/viewer.min.css', ['puock-bootstrap'], $static, PUOCK_CUR_VER_STR);
     }
     if (pk_should_enqueue_prism_css()) {
@@ -458,7 +459,7 @@ function pk_init_register_assets()
     }
     wp_enqueue_script('puock', $static . '/assets/dist/js/puock.min.js', $theme_scripts, $pk_custom_assets_ver, true);
     if (pk_is_checked('style_fireworks', false)) {
-        wp_enqueue_script('puock-fireworks', $pk_theme_uri . '/assets/js/fireworks.js', [], $pk_custom_assets_ver, [
+        wp_enqueue_script('puock-fireworks', $pk_theme_uri . '/assets/js/fireworks.js', [], $pk_custom_assets_ver . '.1', [
             'in_footer' => true, 'strategy' => 'defer', 'fetchpriority' => 'low',
         ]);
     }
